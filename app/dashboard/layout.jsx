@@ -26,7 +26,7 @@ export default async function DashboardLayout({ children }) {
           <div className="mx-auto flex max-w-screen-2xl items-center justify-between px-4 py-3.5 sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white shadow-sm shadow-rose-600/30">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.89 9L12 4.57 20.11 9 12 13.43 3.89 9zM5 13.26v4.66l7 3.82 7-3.82v-4.66l-7 3.82-7-3.82z" />
                 </svg>
               </div>
@@ -51,7 +51,7 @@ export default async function DashboardLayout({ children }) {
                   type="submit"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-rose-50/90 hover:text-rose-700 hover:border-rose-200/80 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all active:scale-95"
                 >
-                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                   </svg>
                   Sign out

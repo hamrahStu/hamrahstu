@@ -50,3 +50,26 @@ body {
   background: rgba(225, 29, 72, 0.5);
 }
 
+/* ─── Performance: defer paint of off-screen cards ───────────────────────── */
+.program-card-item {
+  content-visibility: auto;
+  /* reserve ~220px tall so layout doesn't jump as cards paint in */
+  contain-intrinsic-size: 0 220px;
+}
+
+/* ─── Accessibility: visible focus ring for keyboard nav ─────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(225, 29, 72, 0.7);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ─── Performance: cheap status dot animation (opacity only, no reflow) ─── */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+.animate-status-pulse {
+  animation: status-pulse 2s ease-in-out infinite;
+  will-change: opacity;
+}

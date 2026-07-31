@@ -132,18 +132,18 @@ export function UniversityModal({ universityId, onClose }) {
           <button
             id="modal-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label="Close dialog"
             className="absolute top-5 right-5 rounded-full p-2 bg-white/15 backdrop-blur-md hover:bg-white/25 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/40"
           >
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pr-10">
             {/* Logo emblem */}
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-inner flex-shrink-0">
-              <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-inner flex-shrink-0">
+              <svg aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
             </div>
@@ -160,7 +160,7 @@ export function UniversityModal({ universityId, onClose }) {
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {(university.city || university.country) && (
                     <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
-                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
@@ -173,10 +173,11 @@ export function UniversityModal({ universityId, onClose }) {
                       href={university.website}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`Visit ${university.name ?? 'university'} website (opens in new tab)`}
                       className="inline-flex items-center gap-1 bg-white/95 backdrop-blur-md border border-white/40 text-rose-900 hover:bg-white text-xs font-extrabold px-3.5 py-1 rounded-full transition-all shadow-xs"
                     >
                       <span>Visit Website</span>
-                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                       </svg>
                     </a>
@@ -189,10 +190,18 @@ export function UniversityModal({ universityId, onClose }) {
 
         {/* Tab Navigation Header */}
         {university && !loading && (
-          <div className="flex overflow-x-auto border-b border-slate-200/60 bg-white/50 backdrop-blur-md px-6 pt-2 gap-2 scrollbar-none flex-shrink-0">
+          <div
+            role="tablist"
+            aria-label="University information sections"
+            className="flex overflow-x-auto border-b border-slate-200/60 bg-white/50 backdrop-blur-md px-6 pt-2 gap-2 scrollbar-none flex-shrink-0"
+          >
             {TABS.map((tab) => (
               <button
                 key={tab.id}
+                id={`modal-tab-${tab.id}`}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`modal-tabpanel`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold rounded-t-xl transition-all whitespace-nowrap ${
                   activeTab === tab.id
@@ -200,7 +209,7 @@ export function UniversityModal({ universityId, onClose }) {
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
               >
-                <span>{tab.icon}</span>
+                <span aria-hidden="true">{tab.icon}</span>
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -208,7 +217,12 @@ export function UniversityModal({ universityId, onClose }) {
         )}
 
         {/* Modal Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800">
+        <div
+          id="modal-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`modal-tab-${activeTab}`}
+          className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800"
+        >
           {loading && (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <Spinner size="lg" className="text-rose-600" />
@@ -219,7 +233,7 @@ export function UniversityModal({ universityId, onClose }) {
           {error && !loading && (
             <div className="rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200/80 p-5 text-sm text-rose-800 space-y-1 shadow-2xs">
               <div className="font-extrabold flex items-center gap-2">
-                <svg className="h-5 w-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="h-5 w-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Failed to load university

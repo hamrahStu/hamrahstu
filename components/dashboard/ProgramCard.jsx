@@ -8,6 +8,11 @@
  * - Middle section: University seal/logo emblem, BEYKENT UNIVERSITY, website link
  * - Right section: Faculty, Degree, Years, Deposit Fee, Prep School Fee,
  *   [Term] Full Semester (with strikethrough standard tuition & bold crimson discounted price), Cash Fees
+ *
+ * Accessibility:
+ * - The card is keyboard-focusable and activatable with Enter or Space.
+ * - All decorative SVGs are aria-hidden.
+ * - External links include aria-label.
  */
 
 'use client';
@@ -29,7 +34,10 @@ function UniversityEmblem({ name = '' }) {
     : 'UN';
 
   return (
-    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white font-extrabold text-base shadow-sm shadow-rose-600/30 flex-shrink-0">
+    <div
+      aria-hidden="true"
+      className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white font-extrabold text-base shadow-sm shadow-rose-600/30 flex-shrink-0"
+    >
       {initials}
     </div>
   );
@@ -76,10 +84,22 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
 
   const locationText = [program.city, program.country].filter(Boolean).join(', ');
 
+  // Keyboard handler: activate on Enter or Space
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onClick?.();
+    }
+  };
+
   return (
-    <div
+    <article
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className="group relative rounded-3xl border border-white/80 bg-white/70 backdrop-blur-2xl p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] hover:shadow-[0_12px_40px_-4px_rgba(225,29,72,0.14)] hover:border-rose-300/80 hover:bg-white/85 transition-all duration-300 cursor-pointer text-slate-800 min-h-[220px] flex flex-col justify-between"
+      onKeyDown={handleKeyDown}
+      aria-label={`${program.title ?? 'Program'} at ${program.institution ?? 'University'} — click to view details`}
+      className="group relative rounded-3xl border border-white/80 bg-white/70 backdrop-blur-sm p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] hover:shadow-[0_12px_40px_-4px_rgba(225,29,72,0.14)] hover:border-rose-300/80 hover:bg-white/85 transition-all duration-300 cursor-pointer text-slate-800 min-h-[220px] flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 focus-visible:ring-offset-2"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* Left Column (Cols 1-4): Program Title, Language, Status & Location */}
@@ -97,14 +117,15 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
 
           <div>
             <span className="inline-flex items-center gap-1.5 bg-emerald-50/80 backdrop-blur-xs text-emerald-800 border border-emerald-200/80 px-3 py-1 rounded-full text-xs font-bold shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {/* Decorative status dot — hidden from screen readers */}
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-status-pulse" />
               {availability}
             </span>
           </div>
 
           {locationText && (
             <div className="pt-4 flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-              <svg className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -126,9 +147,10 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
+                aria-label={`Visit ${program.institution ?? 'university'} website (opens in new tab)`}
                 className="inline-flex items-center gap-1 text-xs text-rose-600 font-bold hover:text-rose-700 hover:underline justify-center max-w-full truncate"
               >
-                <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                 </svg>
                 <span className="truncate">{displayWebsite ?? program.official_website}</span>
@@ -213,6 +235,6 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 });

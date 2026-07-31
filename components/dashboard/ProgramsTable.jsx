@@ -37,10 +37,10 @@ const COLUMNS = [
 
 function SortIcon({ direction }) {
   if (!direction) {
-    return <span className="ml-1 text-slate-300 font-normal">↕</span>;
+    return <span aria-hidden="true" className="ml-1 text-slate-300 font-normal">↕</span>;
   }
   return (
-    <span className="ml-1 text-rose-600 font-bold">
+    <span aria-hidden="true" className="ml-1 text-rose-600 font-bold">
       {direction === 'asc' ? '↑' : '↓'}
     </span>
   );
@@ -130,7 +130,7 @@ export function ProgramsTable({ programs, count }) {
 
   if (programs.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-12 text-center text-sm text-slate-500 shadow-sm">
+      <div role="status" className="rounded-2xl border border-slate-200/80 bg-white/80 p-12 text-center text-sm text-slate-500 shadow-sm">
         No programs match your current filters. Try adjusting or clearing them.
       </div>
     );
@@ -140,11 +140,12 @@ export function ProgramsTable({ programs, count }) {
     <div className="space-y-4">
       {/* Header bar showing count, pending indicator & View Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 px-1 font-medium gap-2">
-        <div>
+        {/* aria-live so screen readers announce filter result changes */}
+        <div aria-live="polite" aria-atomic="true">
           Showing <span className="font-extrabold text-slate-900">{count.toLocaleString()}</span> matching programs
           {isPending && (
             <span className="ml-2.5 inline-flex items-center gap-1.5 text-rose-600 font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-ping" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-ping" />
               Updating results…
             </span>
           )}
@@ -152,32 +153,40 @@ export function ProgramsTable({ programs, count }) {
 
         {/* View Switcher segmented control */}
         <div className="flex items-center gap-3">
-          <span className="text-slate-400 text-xs hidden sm:inline">
+          <span className="text-slate-400 text-xs hidden sm:inline" aria-hidden="true">
             Click any card for details
           </span>
-          <div className="inline-flex rounded-xl bg-white/60 backdrop-blur-md p-1 border border-white/80 shadow-2xs">
+          <div
+            role="group"
+            aria-label="View mode"
+            className="inline-flex rounded-xl bg-white/60 backdrop-blur-md p-1 border border-white/80 shadow-2xs"
+          >
             <button
+              id="view-grid"
               onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
                 viewMode === 'grid'
                   ? 'bg-gradient-to-r from-rose-600 to-rose-700 text-white font-extrabold shadow-sm shadow-rose-600/20'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
               Grid Cards
             </button>
             <button
+              id="view-table"
               onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
                 viewMode === 'table'
                   ? 'bg-gradient-to-r from-rose-600 to-rose-700 text-white font-extrabold shadow-sm shadow-rose-600/20'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               Table View
@@ -188,13 +197,14 @@ export function ProgramsTable({ programs, count }) {
 
       {/* Grid Cards View */}
       {viewMode === 'grid' ? (
-        <div className="space-y-3.5">
+        <div className="space-y-3.5" role="list" aria-label="Program results">
           {programs.map((program) => (
-            <ProgramCard
-              key={program.program_id ?? program.id}
-              program={program}
-              onClick={() => handleRowClick(program)}
-            />
+            <div key={program.program_id ?? program.id} role="listitem" className="program-card-item">
+              <ProgramCard
+                program={program}
+                onClick={() => handleRowClick(program)}
+              />
+            </div>
           ))}
         </div>
       ) : (
@@ -203,27 +213,44 @@ export function ProgramsTable({ programs, count }) {
           <table className="min-w-full border-collapse text-left text-xs">
             <thead>
               <tr className="bg-slate-100/90 text-slate-700 uppercase tracking-wider font-extrabold text-[10px]">
-                {COLUMNS.map((col) => (
-                  <th
-                    key={col.key}
-                    scope="col"
-                    className={`py-2.5 px-3 border-b-2 border-r border-slate-200/80 last:border-r-0 whitespace-nowrap ${
-                      col.sortable
-                        ? 'cursor-pointer select-none hover:bg-slate-200/70 hover:text-rose-700 transition-colors'
-                        : ''
-                    }`}
-                    onClick={col.sortable ? () => handleSort(col.key) : undefined}
-                  >
-                    <div className="flex items-center gap-1">
-                      <span>{col.label}</span>
-                      {col.sortable && (
-                        <SortIcon
-                          direction={currentSortBy === col.key ? currentSortDir : null}
-                        />
-                      )}
-                    </div>
-                  </th>
-                ))}
+                {COLUMNS.map((col) => {
+                  const isSorted = currentSortBy === col.key;
+                  const ariaSort = !col.sortable
+                    ? undefined
+                    : isSorted
+                    ? currentSortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none';
+                  return (
+                    <th
+                      key={col.key}
+                      scope="col"
+                      aria-sort={ariaSort}
+                      className={`py-2.5 px-3 border-b-2 border-r border-slate-200/80 last:border-r-0 whitespace-nowrap ${
+                        col.sortable
+                          ? 'cursor-pointer select-none hover:bg-slate-200/70 hover:text-rose-700 transition-colors'
+                          : ''
+                      }`}
+                      onClick={col.sortable ? () => handleSort(col.key) : undefined}
+                      onKeyDown={
+                        col.sortable
+                          ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort(col.key); } }
+                          : undefined
+                      }
+                      tabIndex={col.sortable ? 0 : undefined}
+                    >
+                      <div className="flex items-center gap-1">
+                        <span>{col.label}</span>
+                        {col.sortable && (
+                          <SortIcon
+                            direction={isSorted ? currentSortDir : null}
+                          />
+                        )}
+                      </div>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
 
@@ -233,8 +260,11 @@ export function ProgramsTable({ programs, count }) {
                   key={program.program_id ?? program.id}
                   id={`program-row-${program.program_id ?? program.id}`}
                   onClick={() => handleRowClick(program)}
-                  className="cursor-pointer transition-colors hover:bg-rose-50/50 active:bg-rose-100/60"
-                  title="Click to view university details"
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleRowClick(program); } }}
+                  tabIndex={0}
+                  role="row"
+                  aria-label={`${program.title ?? 'Program'} at ${program.institution ?? 'University'} — press Enter to view details`}
+                  className="cursor-pointer transition-colors hover:bg-rose-50/50 active:bg-rose-100/60 focus:outline-none focus-visible:bg-rose-50/70"
                 >
                   {/* 1. University */}
                   <td className="py-2 px-3 border-r border-slate-100 font-bold text-slate-900 whitespace-nowrap">

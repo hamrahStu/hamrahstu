@@ -8,11 +8,14 @@
  * 2. Type text in the input to dynamically search & filter options in real time.
  * 3. Clear current selection with a single click.
  * 4. Navigate using keyboard (ArrowUp, ArrowDown, Enter, Escape).
+ *
+ * Accessibility: implements WAI-ARIA Combobox pattern
+ * https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  */
 
 'use client';
 
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo, useId } from 'react';
 
 /**
  * @param {Object} props
@@ -31,6 +34,9 @@ export function Combobox({
   placeholder = 'Select or type to search...',
   className = '',
 }) {
+  const uid = useId();
+  const listboxId = `${id ?? uid}-listbox`;
+
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState(value);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -127,6 +133,12 @@ export function Combobox({
     }
   };
 
+  // The id of the currently highlighted option, for aria-activedescendant
+  const activeDescendantId =
+    isOpen && visibleOptions.length > 0
+      ? `${listboxId}-opt-${highlightedIndex}`
+      : undefined;
+
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
       <div className="relative">
@@ -134,6 +146,12 @@ export function Combobox({
           id={id}
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-autocomplete="list"
+          aria-controls={listboxId}
+          aria-activedescendant={activeDescendantId}
+          aria-haspopup="listbox"
           value={query}
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {
@@ -152,10 +170,10 @@ export function Combobox({
             <button
               type="button"
               onClick={handleClear}
+              aria-label="Clear selection"
               className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition-colors"
-              title="Clear option"
             >
-              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -163,9 +181,13 @@ export function Combobox({
             <button
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
+              aria-label="Open options"
+              aria-expanded={isOpen}
+              tabIndex={-1}
               className="text-slate-400 hover:text-slate-700 transition-colors"
             >
               <svg
+                aria-hidden="true"
                 className={`h-3.5 w-3.5 transform transition-transform duration-200 ${isOpen ? 'rotate-180 text-rose-600' : ''}`}
                 fill="none"
                 stroke="currentColor"
@@ -180,9 +202,17 @@ export function Combobox({
 
       {/* Options Dropdown list */}
       {isOpen && (
-        <ul className="absolute z-40 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-white/80 bg-white/90 backdrop-blur-2xl py-1 text-xs shadow-xl ring-1 ring-slate-900/5 focus:outline-none scrollbar-thin">
+        <ul
+          id={listboxId}
+          role="listbox"
+          aria-label={placeholder}
+          className="absolute z-40 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-white/80 bg-white/90 backdrop-blur-2xl py-1 text-xs shadow-xl ring-1 ring-slate-900/5 focus:outline-none scrollbar-thin"
+        >
           {/* Option to clear / select all */}
           <li
+            id={`${listboxId}-opt-clear`}
+            role="option"
+            aria-selected={!value}
             onClick={() => handleSelect('')}
             className={`cursor-pointer px-3.5 py-2 font-bold transition-colors border-b border-slate-100 ${
               !value ? 'bg-rose-50/90 text-rose-800 border-l-2 border-rose-600' : 'text-slate-500 hover:bg-slate-50'
@@ -192,7 +222,7 @@ export function Combobox({
           </li>
 
           {filteredOptions.length === 0 ? (
-            <li className="px-3 py-3 text-center text-slate-400 font-medium">
+            <li role="option" aria-selected={false} aria-disabled="true" className="px-3 py-3 text-center text-slate-400 font-medium">
               No matching options found
             </li>
           ) : (
@@ -204,6 +234,9 @@ export function Combobox({
                 return (
                   <li
                     key={opt}
+                    id={`${listboxId}-opt-${idx}`}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelect(opt)}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     className={`cursor-pointer px-3.5 py-2 transition-colors flex items-center justify-between font-medium ${
@@ -216,7 +249,7 @@ export function Combobox({
                   >
                     <span className="truncate">{opt}</span>
                     {isSelected && (
-                      <svg className="h-3.5 w-3.5 text-rose-600 flex-shrink-0 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="h-3.5 w-3.5 text-rose-600 flex-shrink-0 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                       </svg>
                     )}
@@ -224,7 +257,7 @@ export function Combobox({
                 );
               })}
               {isTruncated && (
-                <li className="px-3.5 py-2 text-center text-[10px] text-slate-400 font-semibold border-t border-slate-100 bg-slate-50/60">
+                <li role="option" aria-selected={false} aria-disabled="true" className="px-3.5 py-2 text-center text-[10px] text-slate-400 font-semibold border-t border-slate-100 bg-slate-50/60">
                   Showing {MAX_VISIBLE} of {filteredOptions.length} — type to search
                 </li>
               )}

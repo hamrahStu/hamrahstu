@@ -81,6 +81,7 @@ export function FilterBar({ options }) {
             <Spinner size="sm" className="text-rose-600" />
           ) : (
             <svg
+              aria-hidden="true"
               className="h-4 w-4 text-slate-400"
               fill="none"
               stroke="currentColor"
@@ -98,6 +99,7 @@ export function FilterBar({ options }) {
         <input
           id="search-input"
           type="search"
+          aria-label="Search by program title or university name"
           placeholder="Search by program title or university name..."
           defaultValue={searchParams.get('search') ?? ''}
           onChange={handleSearchChange}
@@ -128,13 +130,13 @@ export function FilterBar({ options }) {
 
       {/* Footer controls: Active Filter Count & Reset Button */}
       <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 text-xs">
-        <div className="text-slate-500 font-medium flex items-center gap-1.5">
-          <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div aria-live="polite" aria-atomic="true" className="text-slate-500 font-medium flex items-center gap-1.5">
+          <svg aria-hidden="true" className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
           </svg>
           {activeFilterCount > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-rose-700 font-bold bg-rose-50/90 backdrop-blur-xs px-2.5 py-1 rounded-full border border-rose-200/80 shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-status-pulse" />
               {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} applied
             </span>
           ) : (
@@ -148,9 +150,11 @@ export function FilterBar({ options }) {
             onClick={() => {
               startTransition(() => router.push(pathname));
             }}
+            aria-label="Reset all filters"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50/90 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs active:scale-95"
           >
             <svg
+              aria-hidden="true"
               className="h-3.5 w-3.5"
               fill="none"
               stroke="currentColor"
