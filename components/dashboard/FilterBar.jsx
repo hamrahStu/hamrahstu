@@ -11,7 +11,7 @@
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useCallback, useTransition } from 'react';
+import { useCallback, useRef, useTransition } from 'react';
 import { Spinner } from '../ui/Spinner.jsx';
 import { Combobox } from '../ui/Combobox.jsx';
 
@@ -24,6 +24,7 @@ export function FilterBar({ options }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const searchDebounceRef = useRef(null);
 
   // Build a new URLSearchParams from the current ones, update a key, reset page
   const updateParam = useCallback(
@@ -45,8 +46,10 @@ export function FilterBar({ options }) {
   const handleSearchChange = useCallback(
     (e) => {
       const value = e.target.value;
-      clearTimeout(window.__searchDebounce);
-      window.__searchDebounce = setTimeout(() => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+      searchDebounceRef.current = setTimeout(() => {
         updateParam('search', value);
       }, 400);
     },
@@ -75,10 +78,10 @@ export function FilterBar({ options }) {
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
           {isPending ? (
-            <Spinner size="sm" className="text-red-600" />
+            <Spinner size="sm" className="text-rose-600" />
           ) : (
             <svg
-              className="h-4 w-4 text-gray-400"
+              className="h-4 w-4 text-slate-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -98,7 +101,7 @@ export function FilterBar({ options }) {
           placeholder="Search by program title or university name..."
           defaultValue={searchParams.get('search') ?? ''}
           onChange={handleSearchChange}
-          className="block w-full rounded-2xl border border-gray-200/80 bg-white/50 backdrop-blur-md py-2.5 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:border-red-600 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all shadow-2xs"
+          className="block w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs"
         />
       </div>
 
@@ -108,7 +111,7 @@ export function FilterBar({ options }) {
           <div key={key} className="space-y-1">
             <label
               htmlFor={`filter-${key}`}
-              className="block text-[10px] font-extrabold uppercase tracking-wider text-gray-500"
+              className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500"
             >
               {label}
             </label>
@@ -124,14 +127,14 @@ export function FilterBar({ options }) {
       </div>
 
       {/* Footer controls: Active Filter Count & Reset Button */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-200/50 text-xs">
-        <div className="text-gray-500 font-medium flex items-center gap-1.5">
-          <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 text-xs">
+        <div className="text-slate-500 font-medium flex items-center gap-1.5">
+          <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
           </svg>
           {activeFilterCount > 0 ? (
-            <span className="inline-flex items-center gap-1.5 text-red-700 font-semibold bg-red-50/80 backdrop-blur-xs px-2.5 py-1 rounded-full border border-red-100/80 shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+            <span className="inline-flex items-center gap-1.5 text-rose-700 font-bold bg-rose-50/90 backdrop-blur-xs px-2.5 py-1 rounded-full border border-rose-200/80 shadow-2xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse" />
               {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} applied
             </span>
           ) : (
@@ -145,7 +148,7 @@ export function FilterBar({ options }) {
             onClick={() => {
               startTransition(() => router.push(pathname));
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200/80 bg-white/60 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:border-red-200 hover:bg-red-50/80 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50/90 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs active:scale-95"
           >
             <svg
               className="h-3.5 w-3.5"

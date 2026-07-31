@@ -23,14 +23,18 @@ const TABS = [
 
 /**
  * Scoped Tailwind / CSS classes for rendering HTML tables safely
- * with modern Red Theme borders, clean typography, and stripping legacy inline blue/orange text colors.
+ * with modern Crimson Velvet Theme borders, clean typography, and stripping legacy inline text colors.
  */
+
+// Module-level in-memory cache — persists for the browser session.
+// Avoids re-fetching the same university details when a user clicks the same card twice.
+const universityCache = new Map();
 const htmlTableClasses = `
-  university-html-content prose prose-sm max-w-none text-gray-800
-  [&_table]:w-full [&_table]:my-3 [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-2xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-red-100/70 [&_table]:bg-white/40 [&_table]:backdrop-blur-md [&_table]:shadow-xs
-  [&_th]:bg-red-50/70 [&_th]:backdrop-blur-xs [&_th]:text-red-900 [&_th]:font-bold [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:py-3 [&_th]:px-4 [&_th]:border-b-2 [&_th]:border-red-100/70 [&_th]:text-left
-  [&_td]:py-2.5 [&_td]:px-4 [&_td]:text-xs [&_td]:text-gray-700 [&_td]:border-b [&_td]:border-gray-200/40 [&_td]:bg-white/50 [&_td]:backdrop-blur-xs [&_tr:last-child_td]:border-b-0 hover:[&_tr]:bg-red-50/40
-  [&_td_span]:!color-inherit [&_td_font]:!color-inherit [&_th_span]:!color-inherit [&_a]:text-red-600 [&_a]:underline font-sans
+  university-html-content prose prose-sm max-w-none text-slate-800
+  [&_table]:w-full [&_table]:my-3 [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-2xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-rose-200/80 [&_table]:bg-white/50 [&_table]:backdrop-blur-md [&_table]:shadow-xs
+  [&_th]:bg-rose-50/80 [&_th]:backdrop-blur-xs [&_th]:text-rose-950 [&_th]:font-extrabold [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:py-3 [&_th]:px-4 [&_th]:border-b-2 [&_th]:border-rose-200/80 [&_th]:text-left
+  [&_td]:py-2.5 [&_td]:px-4 [&_td]:text-xs [&_td]:text-slate-700 [&_td]:border-b [&_td]:border-slate-200/60 [&_td]:bg-white/60 [&_td]:backdrop-blur-xs [&_tr:last-child_td]:border-b-0 hover:[&_tr]:bg-rose-50/50
+  [&_td_span]:!color-inherit [&_td_font]:!color-inherit [&_th_span]:!color-inherit [&_a]:text-rose-600 [&_a]:font-bold [&_a]:underline font-sans
 `;
 
 /**
@@ -45,9 +49,17 @@ export function UniversityModal({ universityId, onClose }) {
   const [activeTab, setActiveTab] = useState('all');
   const dialogRef = useRef(null);
 
-  // Fetch university data
+  // Fetch university data (with in-memory session cache)
   useEffect(() => {
     if (!universityId) return;
+
+    // Return cached data immediately — no spinner, no network call
+    if (universityCache.has(universityId)) {
+      setUniversity(universityCache.get(universityId));
+      setLoading(false);
+      setError(null);
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -59,6 +71,7 @@ export function UniversityModal({ universityId, onClose }) {
         if (json.error) {
           setError(json.error);
         } else {
+          universityCache.set(universityId, json.data);
           setUniversity(json.data);
         }
       })
@@ -101,7 +114,7 @@ export function UniversityModal({ universityId, onClose }) {
   return (
     <div
       id="university-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/40 backdrop-blur-md transition-all duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/50 backdrop-blur-md transition-all duration-200"
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
@@ -110,11 +123,11 @@ export function UniversityModal({ universityId, onClose }) {
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white/75 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] overflow-hidden border border-white/60 focus:outline-none ring-1 ring-black/5"
+        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white/80 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] overflow-hidden border border-white/80 focus:outline-none ring-1 ring-slate-900/5"
         id="university-modal"
       >
-        {/* Header Hero Section - Glassy Red Theme */}
-        <div className="bg-gradient-to-r from-red-600/90 via-red-600/85 to-rose-600/90 backdrop-blur-xl p-6 sm:p-8 text-white relative flex-shrink-0 shadow-md border-b border-white/20">
+        {/* Header Hero Section - Glassy Crimson Rose Theme */}
+        <div className="bg-gradient-to-r from-rose-700 via-rose-600 to-rose-700 backdrop-blur-xl p-6 sm:p-8 text-white relative flex-shrink-0 shadow-md border-b border-white/20">
           {/* Close button */}
           <button
             id="modal-close"
@@ -160,7 +173,7 @@ export function UniversityModal({ universityId, onClose }) {
                       href={university.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 bg-white/90 backdrop-blur-md border border-white/40 text-red-800 hover:bg-white text-xs font-bold px-3.5 py-1 rounded-full transition-all shadow-xs"
+                      className="inline-flex items-center gap-1 bg-white/95 backdrop-blur-md border border-white/40 text-rose-900 hover:bg-white text-xs font-extrabold px-3.5 py-1 rounded-full transition-all shadow-xs"
                     >
                       <span>Visit Website</span>
                       <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -176,15 +189,15 @@ export function UniversityModal({ universityId, onClose }) {
 
         {/* Tab Navigation Header */}
         {university && !loading && (
-          <div className="flex overflow-x-auto border-b border-white/40 bg-white/40 backdrop-blur-md px-6 pt-2 gap-2 scrollbar-none flex-shrink-0">
+          <div className="flex overflow-x-auto border-b border-slate-200/60 bg-white/50 backdrop-blur-md px-6 pt-2 gap-2 scrollbar-none flex-shrink-0">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-t-xl transition-all whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold rounded-t-xl transition-all whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-b-2 border-red-600 text-red-700 bg-white/80 backdrop-blur-md shadow-xs'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    ? 'border-b-2 border-rose-600 text-rose-700 bg-white/90 backdrop-blur-md shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
               >
                 <span>{tab.icon}</span>
@@ -195,18 +208,18 @@ export function UniversityModal({ universityId, onClose }) {
         )}
 
         {/* Modal Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-gray-800">
+        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800">
           {loading && (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Spinner size="lg" className="text-red-600" />
-              <p className="text-sm font-medium text-gray-500">Loading university information…</p>
+              <Spinner size="lg" className="text-rose-600" />
+              <p className="text-sm font-semibold text-slate-500">Loading university information…</p>
             </div>
           )}
 
           {error && !loading && (
-            <div className="rounded-2xl bg-red-50/80 backdrop-blur-md border border-red-200 p-5 text-sm text-red-800 space-y-1">
-              <div className="font-bold flex items-center gap-2">
-                <svg className="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200/80 p-5 text-sm text-rose-800 space-y-1 shadow-2xs">
+              <div className="font-extrabold flex items-center gap-2">
+                <svg className="h-5 w-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Failed to load university
@@ -220,21 +233,21 @@ export function UniversityModal({ universityId, onClose }) {
               {/* Quick Policies & Discounts Cards (shown on 'all' or 'policies' tab) */}
               {(activeTab === 'all' || activeTab === 'policies') && keyPolicies.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-rose-600" />
                     Key Policies & Payment Terms
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {keyPolicies.map((item, idx) => (
                       <div
                         key={idx}
-                        className="rounded-2xl border border-red-100/70 bg-white/50 backdrop-blur-md p-4 shadow-xs space-y-1 hover:bg-white/70 transition-all"
+                        className="rounded-2xl border border-rose-100/80 bg-white/60 backdrop-blur-md p-4 shadow-2xs space-y-1 hover:bg-white/80 transition-all"
                       >
-                        <span className="text-[11px] font-bold text-red-900 uppercase tracking-wider block">
+                        <span className="text-[11px] font-extrabold text-rose-900 uppercase tracking-wider block">
                           {item.label}
                         </span>
                         <div
-                          className="university-html-content text-xs text-gray-700 font-medium"
+                          className="university-html-content text-xs text-slate-700 font-medium"
                           dangerouslySetInnerHTML={{ __html: item.value }}
                         />
                       </div>
@@ -246,8 +259,8 @@ export function UniversityModal({ universityId, onClose }) {
               {/* 1. Important Dates */}
               {(activeTab === 'all' || activeTab === 'dates') && university.important_dates && (
                 <section id="modal-section-important_dates" className="space-y-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-rose-600" />
                     Important Dates
                   </h3>
                   <div
@@ -262,8 +275,8 @@ export function UniversityModal({ universityId, onClose }) {
                 <>
                   {university.exam_dates && (
                     <section id="modal-section-exam_dates" className="space-y-2">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-red-600" />
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-rose-600" />
                         Exam Schedule & Dates
                       </h3>
                       <div
@@ -275,8 +288,8 @@ export function UniversityModal({ universityId, onClose }) {
 
                   {university.exam_score && (
                     <section id="modal-section-exam_score" className="space-y-2">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-red-600" />
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-rose-600" />
                         Exam Score Requirements
                       </h3>
                       <div
@@ -291,8 +304,8 @@ export function UniversityModal({ universityId, onClose }) {
               {/* 3. Required Documents */}
               {(activeTab === 'all' || activeTab === 'documents') && university.required_documents && (
                 <section id="modal-section-required_documents" className="space-y-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-rose-600" />
                     Required Application Documents
                   </h3>
                   <div
@@ -307,8 +320,8 @@ export function UniversityModal({ universityId, onClose }) {
                 Array.isArray(university.additional_fields) &&
                 university.additional_fields.some((f) => f.content) && (
                   <section id="modal-section-additional" className="space-y-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-red-600" />
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-rose-600" />
                       Additional Information
                     </h3>
                     <div className="space-y-4">
@@ -318,9 +331,9 @@ export function UniversityModal({ universityId, onClose }) {
                           <div
                             key={field.fieldId}
                             id={`modal-field-${field.fieldId}`}
-                            className="rounded-2xl border border-white/60 bg-white/50 backdrop-blur-md p-4 space-y-2"
+                            className="rounded-2xl border border-white/80 bg-white/60 backdrop-blur-md p-4 space-y-2"
                           >
-                            <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                               {field.name}
                             </h4>
                             <div
@@ -337,10 +350,10 @@ export function UniversityModal({ universityId, onClose }) {
         </div>
 
         {/* Footer close button bar */}
-        <div className="border-t border-white/40 bg-white/40 backdrop-blur-md px-6 py-3 flex justify-end flex-shrink-0">
+        <div className="border-t border-slate-200/60 bg-white/60 backdrop-blur-md px-6 py-3 flex justify-end flex-shrink-0">
           <button
             onClick={onClose}
-            className="rounded-xl border border-gray-200/80 bg-white/70 backdrop-blur-md px-5 py-2 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-red-50 hover:text-red-700 hover:border-red-200 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all"
+            className="rounded-xl border border-slate-200/80 bg-white/80 backdrop-blur-md px-5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200/80 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all active:scale-95"
           >
             Close Dialog
           </button>

@@ -49,10 +49,20 @@ export function Combobox({
     return options.filter((opt) => opt && opt.toLowerCase().includes(lower));
   }, [options, query]);
 
-  // Reset highlight index when filtered options change
+  // Cap the rendered list to avoid painting thousands of DOM nodes.
+  // When the user types a query the full filtered set is shown; unfiltered
+  // large lists are capped so the initial open is instant.
+  const MAX_VISIBLE = 150;
+  const visibleOptions = useMemo(
+    () => (filteredOptions.length > MAX_VISIBLE && !query ? filteredOptions.slice(0, MAX_VISIBLE) : filteredOptions),
+    [filteredOptions, query]
+  );
+  const isTruncated = !query && filteredOptions.length > MAX_VISIBLE;
+
+  // Reset highlight index when visible options change
   useEffect(() => {
     setHighlightedIndex(0);
-  }, [filteredOptions]);
+  }, [visibleOptions]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -107,9 +117,9 @@ export function Combobox({
         );
       }
     } else if (e.key === 'Enter') {
-      if (isOpen && filteredOptions.length > 0) {
+      if (isOpen && visibleOptions.length > 0) {
         e.preventDefault();
-        handleSelect(filteredOptions[highlightedIndex]);
+        handleSelect(visibleOptions[highlightedIndex]);
       }
     } else if (e.key === 'Escape') {
       setIsOpen(false);
@@ -132,7 +142,7 @@ export function Combobox({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="block w-full rounded-2xl border border-gray-200/80 bg-white/50 backdrop-blur-md py-2.5 pl-3.5 pr-8 text-xs font-medium text-gray-800 shadow-2xs focus:border-red-600 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all placeholder:text-gray-400"
+          className="block w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md py-2.5 pl-3.5 pr-8 text-xs font-semibold text-slate-800 shadow-2xs focus:border-rose-600 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all placeholder:text-slate-400"
           autoComplete="off"
         />
 
@@ -142,7 +152,7 @@ export function Combobox({
             <button
               type="button"
               onClick={handleClear}
-              className="rounded-full p-0.5 text-gray-400 hover:bg-gray-200/50 hover:text-gray-600 transition-colors"
+              className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition-colors"
               title="Clear option"
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,10 +163,10 @@ export function Combobox({
             <button
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-slate-400 hover:text-slate-700 transition-colors"
             >
               <svg
-                className={`h-3.5 w-3.5 transform transition-transform duration-200 ${isOpen ? 'rotate-180 text-red-600' : ''}`}
+                className={`h-3.5 w-3.5 transform transition-transform duration-200 ${isOpen ? 'rotate-180 text-rose-600' : ''}`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -170,48 +180,55 @@ export function Combobox({
 
       {/* Options Dropdown list */}
       {isOpen && (
-        <ul className="absolute z-40 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-white/70 bg-white/85 backdrop-blur-2xl py-1 text-xs shadow-2xl ring-1 ring-black/5 focus:outline-none scrollbar-thin">
+        <ul className="absolute z-40 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-white/80 bg-white/90 backdrop-blur-2xl py-1 text-xs shadow-xl ring-1 ring-slate-900/5 focus:outline-none scrollbar-thin">
           {/* Option to clear / select all */}
           <li
             onClick={() => handleSelect('')}
-            className={`cursor-pointer px-3.5 py-2 font-semibold transition-colors border-b border-gray-100/60 ${
-              !value ? 'bg-red-50/80 text-red-700' : 'text-gray-500 hover:bg-white/60'
+            className={`cursor-pointer px-3.5 py-2 font-bold transition-colors border-b border-slate-100 ${
+              !value ? 'bg-rose-50/90 text-rose-800 border-l-2 border-rose-600' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
             All {id ? id.replace('filter-', '') : 'options'}
           </li>
 
           {filteredOptions.length === 0 ? (
-            <li className="px-3 py-3 text-center text-gray-400 font-medium">
+            <li className="px-3 py-3 text-center text-slate-400 font-medium">
               No matching options found
             </li>
           ) : (
-            filteredOptions.map((opt, idx) => {
-              const isSelected = value === opt;
-              const isHighlighted = idx === highlightedIndex;
+            <>
+              {visibleOptions.map((opt, idx) => {
+                const isSelected = value === opt;
+                const isHighlighted = idx === highlightedIndex;
 
-              return (
-                <li
-                  key={opt}
-                  onClick={() => handleSelect(opt)}
-                  onMouseEnter={() => setHighlightedIndex(idx)}
-                  className={`cursor-pointer px-3 py-2 transition-colors flex items-center justify-between font-medium ${
-                    isSelected
-                      ? 'bg-red-50 text-red-800 font-semibold'
-                      : isHighlighted
-                      ? 'bg-gray-100 text-gray-900'
-                      : 'text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <span className="truncate">{opt}</span>
-                  {isSelected && (
-                    <svg className="h-3.5 w-3.5 text-red-600 flex-shrink-0 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
+                return (
+                  <li
+                    key={opt}
+                    onClick={() => handleSelect(opt)}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    className={`cursor-pointer px-3.5 py-2 transition-colors flex items-center justify-between font-medium ${
+                      isSelected
+                        ? 'bg-rose-50/90 text-rose-900 font-bold border-l-2 border-rose-600'
+                        : isHighlighted
+                        ? 'bg-slate-100/80 text-slate-900'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="truncate">{opt}</span>
+                    {isSelected && (
+                      <svg className="h-3.5 w-3.5 text-rose-600 flex-shrink-0 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </li>
+                );
+              })}
+              {isTruncated && (
+                <li className="px-3.5 py-2 text-center text-[10px] text-slate-400 font-semibold border-t border-slate-100 bg-slate-50/60">
+                  Showing {MAX_VISIBLE} of {filteredOptions.length} — type to search
                 </li>
-              );
-            })
+              )}
+            </>
           )}
         </ul>
       )}

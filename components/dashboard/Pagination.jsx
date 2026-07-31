@@ -67,10 +67,13 @@ export function Pagination({ currentPage, totalCount, pageSize }) {
 
   const pages = getPageNumbers();
   const btnBase =
-    'px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-red-500/20';
-  const btnActive = 'bg-red-600 border-red-600 text-white shadow-xs hover:bg-red-700';
-  const btnInactive = 'border-gray-300 text-gray-700 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200';
-  const btnDisabled = 'opacity-40 cursor-not-allowed bg-gray-50 border-gray-200 text-gray-400';
+    'px-3 py-1.5 text-xs font-bold rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-rose-500/20 active:scale-95';
+  const btnActive =
+    'bg-gradient-to-r from-rose-600 to-rose-700 border-rose-600 text-white shadow-xs hover:from-rose-700 hover:to-rose-800';
+  const btnInactive =
+    'border-slate-200/90 text-slate-700 bg-white/70 backdrop-blur-md hover:bg-rose-50/90 hover:text-rose-700 hover:border-rose-200/80';
+  const btnDisabled =
+    'opacity-40 cursor-not-allowed bg-slate-50/60 border-slate-200/50 text-slate-400';
 
   return (
     <nav
@@ -78,8 +81,9 @@ export function Pagination({ currentPage, totalCount, pageSize }) {
       aria-label="Pagination"
       className="flex items-center justify-between pt-2"
     >
-      <div className="text-sm text-gray-500">
-        Page {currentPage} of {totalPages.toLocaleString()} (
+      <div className="text-sm text-slate-500 font-medium">
+        Page <span className="font-extrabold text-slate-900">{currentPage}</span> of{' '}
+        <span className="font-extrabold text-slate-900">{totalPages.toLocaleString()}</span> (
         {totalCount.toLocaleString()} total)
       </div>
 
@@ -98,7 +102,7 @@ export function Pagination({ currentPage, totalCount, pageSize }) {
         {/* Page numbers */}
         {pages.map((p, i) =>
           p === '...' ? (
-            <span key={`dots-${i}`} className="px-2 text-gray-400">
+            <span key={`dots-${i}`} className="px-2 text-slate-400">
               …
             </span>
           ) : (

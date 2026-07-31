@@ -56,11 +56,11 @@ export default async function DashboardPage({ searchParams }) {
   return (
     <div className="space-y-6">
       {/* Filters card */}
-      <div className="rounded-3xl border border-white/70 bg-white/70 backdrop-blur-xl p-6 sm:p-7 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] ring-1 ring-black/5">
+      <div className="rounded-3xl border border-white/80 bg-white/75 backdrop-blur-2xl p-6 sm:p-7 shadow-[0_10px_35px_-5px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/5">
         <Suspense
           fallback={
-            <div className="flex items-center gap-2 text-sm text-gray-500 py-4">
-              <Spinner size="sm" className="text-red-600" />
+            <div className="flex items-center gap-2 text-sm text-slate-500 py-4">
+              <Spinner size="sm" className="text-rose-600" />
               Loading filter options…
             </div>
           }
@@ -71,8 +71,8 @@ export default async function DashboardPage({ searchParams }) {
 
       {/* Error state */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm">
-          <div className="font-semibold mb-1">Error loading programs</div>
+        <div className="rounded-2xl border border-rose-200/80 bg-rose-50/80 backdrop-blur-md p-5 text-sm text-rose-800 shadow-xs">
+          <div className="font-bold mb-1">Error loading programs</div>
           <div>{error}</div>
         </div>
       )}
@@ -82,7 +82,7 @@ export default async function DashboardPage({ searchParams }) {
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-20">
-              <Spinner size="lg" className="text-red-600" />
+              <Spinner size="lg" className="text-rose-600" />
             </div>
           }
         >

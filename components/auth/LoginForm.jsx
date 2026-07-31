@@ -22,14 +22,14 @@ export function LoginForm() {
         <div
           role="alert"
           id="login-error"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700 shadow-xs"
+          className="rounded-2xl border border-rose-200/80 bg-rose-50/90 backdrop-blur-md p-4 text-xs font-semibold text-rose-800 shadow-2xs"
         >
           {state.error}
         </div>
       )}
 
       <div>
-        <label htmlFor="email" className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
+        <label htmlFor="email" className="block text-[11px] font-extrabold text-slate-600 mb-1.5 uppercase tracking-wider">
           Email address
         </label>
         <input
@@ -39,13 +39,13 @@ export function LoginForm() {
           autoComplete="email"
           required
           disabled={isPending}
-          className="w-full rounded-xl border border-gray-300 bg-gray-50/50 px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder-gray-400 focus:bg-white focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-500/20 disabled:opacity-60 transition-all font-medium"
+          className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md px-4 py-2.5 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-60 transition-all font-medium"
           placeholder="e.g. jsmith@university.edu"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
+        <label htmlFor="password" className="block text-[11px] font-extrabold text-slate-600 mb-1.5 uppercase tracking-wider">
           Password
         </label>
         <input
@@ -55,7 +55,7 @@ export function LoginForm() {
           autoComplete="current-password"
           required
           disabled={isPending}
-          className="w-full rounded-xl border border-gray-300 bg-gray-50/50 px-3.5 py-2.5 text-sm text-gray-900 shadow-xs placeholder-gray-400 focus:bg-white focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-500/20 disabled:opacity-60 transition-all font-medium"
+          className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md px-4 py-2.5 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-60 transition-all font-medium"
           placeholder="••••••••"
         />
       </div>
@@ -64,7 +64,7 @@ export function LoginForm() {
         id="login-submit"
         type="submit"
         disabled={isPending}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-xs hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm shadow-rose-600/25 hover:from-rose-700 hover:to-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
       >
         {isPending && <Spinner size="sm" className="text-white" />}
         {isPending ? 'Signing in…' : 'Sign In'}
