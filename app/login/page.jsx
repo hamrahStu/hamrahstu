@@ -7,7 +7,7 @@
 import { LoginForm } from '../../components/auth/LoginForm.jsx';
 
 export const metadata = {
-  title: 'Sign In — Hamrah',
+  title: 'Sign In — HD Knowledge Base',
 };
 
 export default function LoginPage() {
@@ -22,7 +22,7 @@ export default function LoginPage() {
               </svg>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              University Scholarship Search
+              HD Knowledge Base
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 font-medium">
               Sign in to browse available scholarships and programs.

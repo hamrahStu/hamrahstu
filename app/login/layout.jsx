@@ -5,8 +5,8 @@
  */
 
 export const metadata = {
-  title: 'Sign In — Hamrah Scholarship Search',
-  description: 'Sign in to access the university scholarship search system.',
+  title: 'Sign In — HD Knowledge Base',
+  description: 'Sign in to access HD Knowledge Base (System Owner: Hamrah Daneshju).',
 };
 
 export default function LoginLayout({ children }) {

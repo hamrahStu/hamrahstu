@@ -8,8 +8,8 @@ const geistSans = Geist({
 });
 
 export const metadata = {
-  title: "Hamrah — Scholarship Search",
-  description: "University scholarship program search and comparison system.",
+  title: "HD Knowledge Base — Hamrah Daneshju (HD)",
+  description: "HD Knowledge Base — University scholarship search system owned by Hamrah Daneshju (HD).",
 };
 
 export default function RootLayout({ children }) {
