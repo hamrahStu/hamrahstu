@@ -11,7 +11,7 @@
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCallback, useState, useTransition } from 'react';
-import { UniversityModal } from './UniversityModal.jsx';
+import { UniversityModal, prefetchUniversity } from './UniversityModal.jsx';
 import { ProgramCard } from './ProgramCard.jsx';
 
 const COLUMNS = [
@@ -100,6 +100,7 @@ export function ProgramsTable({ programs, count }) {
   const [isPending, startTransition] = useTransition();
 
   const [selectedUniversityId, setSelectedUniversityId] = useState(null);
+  const [selectedInstitutionName, setSelectedInstitutionName] = useState(null);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
 
   const currentSortBy = searchParams.get('sortBy') ?? 'institution';
@@ -125,6 +126,7 @@ export function ProgramsTable({ programs, count }) {
   const handleRowClick = useCallback((program) => {
     if (program.institution_id) {
       setSelectedUniversityId(program.institution_id);
+      setSelectedInstitutionName(program.institution ?? null);
     }
   }, []);
 
@@ -260,6 +262,7 @@ export function ProgramsTable({ programs, count }) {
                   key={program.program_id ?? program.id}
                   id={`program-row-${program.program_id ?? program.id}`}
                   onClick={() => handleRowClick(program)}
+                  onMouseEnter={() => program.institution_id && prefetchUniversity(program.institution_id)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleRowClick(program); } }}
                   tabIndex={0}
                   role="row"
@@ -397,7 +400,8 @@ export function ProgramsTable({ programs, count }) {
       {selectedUniversityId && (
         <UniversityModal
           universityId={selectedUniversityId}
-          onClose={() => setSelectedUniversityId(null)}
+          institutionName={selectedInstitutionName}
+          onClose={() => { setSelectedUniversityId(null); setSelectedInstitutionName(null); }}
         />
       )}
     </div>

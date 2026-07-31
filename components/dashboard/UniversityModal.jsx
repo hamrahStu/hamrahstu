@@ -5,6 +5,12 @@
  * Features a modern Red Theme header, responsive tab navigation,
  * custom styled HTML tables (overriding legacy scraped inline styles),
  * basic info cards, and keyboard/focus management.
+ *
+ * Performance:
+ * - prefetchUniversity() can be called on card hover to start the request
+ *   before the click, hiding most of the network latency.
+ * - Module-level universityCache prevents re-fetching the same university.
+ * - HTTP Cache-Control on the API route allows browser caching (5 min).
  */
 
 'use client';
@@ -29,6 +35,9 @@ const TABS = [
 // Module-level in-memory cache — persists for the browser session.
 // Avoids re-fetching the same university details when a user clicks the same card twice.
 const universityCache = new Map();
+// Track in-flight requests to avoid duplicate fetches (e.g. fast hover then click)
+const inFlightRequests = new Map();
+
 const htmlTableClasses = `
   university-html-content prose prose-sm max-w-none text-slate-800
   [&_table]:w-full [&_table]:my-3 [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-2xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-rose-200/80 [&_table]:bg-white/50 [&_table]:backdrop-blur-md [&_table]:shadow-xs
@@ -38,11 +47,39 @@ const htmlTableClasses = `
 `;
 
 /**
- * @param {Object} props
- * @param {number} props.universityId - The institution_id from the program row
- * @param {Function} props.onClose    - Called when modal is dismissed
+ * Prefetch university data into the cache.
+ * Call this on card mouseenter/focus — by the time the user clicks,
+ * the data will likely already be in cache (zero perceived latency).
+ *
+ * @param {number|string} universityId
  */
-export function UniversityModal({ universityId, onClose }) {
+export function prefetchUniversity(universityId) {
+  if (!universityId) return;
+  // Already cached or already fetching — nothing to do
+  if (universityCache.has(universityId) || inFlightRequests.has(universityId)) return;
+
+  const promise = fetch(`/api/universities/${universityId}`)
+    .then((res) => res.json())
+    .then((json) => {
+      if (!json.error) {
+        universityCache.set(universityId, json.data);
+      }
+    })
+    .catch(() => { /* silently ignore prefetch errors */ })
+    .finally(() => {
+      inFlightRequests.delete(universityId);
+    });
+
+  inFlightRequests.set(universityId, promise);
+}
+
+/**
+ * @param {Object} props
+ * @param {number} props.universityId    - The institution_id from the program row
+ * @param {string} [props.institutionName] - Optimistic name shown immediately while data loads
+ * @param {Function} props.onClose       - Called when modal is dismissed
+ */
+export function UniversityModal({ universityId, institutionName, onClose }) {
   const [university, setUniversity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -61,11 +98,25 @@ export function UniversityModal({ universityId, onClose }) {
       return;
     }
 
+    // If a prefetch is already in-flight (triggered by hover), wait for it
+    if (inFlightRequests.has(universityId)) {
+      inFlightRequests.get(universityId).then(() => {
+        if (universityCache.has(universityId)) {
+          setUniversity(universityCache.get(universityId));
+          setError(null);
+        } else {
+          setError('Failed to load university details.');
+        }
+        setLoading(false);
+      });
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setUniversity(null);
 
-    fetch(`/api/universities/${universityId}`)
+    const promise = fetch(`/api/universities/${universityId}`)
       .then((res) => res.json())
       .then((json) => {
         if (json.error) {
@@ -76,7 +127,12 @@ export function UniversityModal({ universityId, onClose }) {
         }
       })
       .catch(() => setError('Failed to load university details.'))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        inFlightRequests.delete(universityId);
+      });
+
+    inFlightRequests.set(universityId, promise);
   }, [universityId]);
 
   // Close on Escape key
@@ -153,7 +209,7 @@ export function UniversityModal({ universityId, onClose }) {
                 id="modal-title"
                 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
               >
-                {loading ? 'Loading University Details…' : (university?.name ?? 'University Details')}
+                {university?.name ?? institutionName ?? (loading ? 'Loading…' : 'University Details')}
               </h2>
 
               {university && (
@@ -224,11 +280,43 @@ export function UniversityModal({ universityId, onClose }) {
           className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800"
         >
           {loading && (
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Spinner size="lg" className="text-rose-600" />
-              <p className="text-sm font-semibold text-slate-500">Loading university information…</p>
+            <div className="space-y-5 animate-pulse" aria-label="Loading university details" aria-busy="true">
+              {/* Skeleton: policy cards row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="rounded-2xl border border-slate-100 bg-slate-100/70 p-4 space-y-2">
+                    <div className="h-2.5 w-20 rounded-full bg-slate-200" />
+                    <div className="h-3 w-full rounded-full bg-slate-200" />
+                    <div className="h-3 w-3/4 rounded-full bg-slate-200" />
+                  </div>
+                ))}
+              </div>
+              {/* Skeleton: table */}
+              <div className="rounded-2xl border border-slate-100 overflow-hidden">
+                <div className="h-9 bg-slate-100" />
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="flex gap-4 px-4 py-3 border-t border-slate-100">
+                    <div className="h-3 w-1/3 rounded-full bg-slate-200" />
+                    <div className="h-3 w-1/2 rounded-full bg-slate-100" />
+                  </div>
+                ))}
+              </div>
+              {/* Skeleton: second table */}
+              <div className="rounded-2xl border border-slate-100 overflow-hidden">
+                <div className="h-9 bg-slate-100" />
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="flex gap-4 px-4 py-3 border-t border-slate-100">
+                    <div className="h-3 w-1/4 rounded-full bg-slate-200" />
+                    <div className="h-3 w-2/3 rounded-full bg-slate-100" />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
+
+          {/* Subtle loading indicator for when prefetch was close but not complete */}
+
+
 
           {error && !loading && (
             <div className="rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200/80 p-5 text-sm text-rose-800 space-y-1 shadow-2xs">

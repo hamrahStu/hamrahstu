@@ -18,6 +18,7 @@
 'use client';
 
 import { memo } from 'react';
+import { prefetchUniversity } from './UniversityModal.jsx';
 
 /**
  * Helper to generate a deterministic initials avatar color/badge for university emblem
@@ -98,6 +99,8 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
       tabIndex={0}
       onClick={onClick}
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => program.institution_id && prefetchUniversity(program.institution_id)}
+      onFocus={() => program.institution_id && prefetchUniversity(program.institution_id)}
       aria-label={`${program.title ?? 'Program'} at ${program.institution ?? 'University'} — click to view details`}
       className="group relative rounded-3xl border border-white/80 bg-white/70 backdrop-blur-sm p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] hover:shadow-[0_12px_40px_-4px_rgba(225,29,72,0.14)] hover:border-rose-300/80 hover:bg-white/85 transition-all duration-300 cursor-pointer text-slate-800 min-h-[220px] flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 focus-visible:ring-offset-2"
     >
