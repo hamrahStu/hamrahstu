@@ -1,0 +1,217 @@
+/**
+ * components/dashboard/ProgramCard.js
+ *
+ * Client Component: Program card matching the reference structure (input_file_0.png).
+ *
+ * Layout:
+ * - Left section: Program title, language (e.g. (Turkish)), Available green badge
+ * - Middle section: University seal/logo emblem, BEYKENT UNIVERSITY, website link
+ * - Right section: Faculty, Degree, Years, Deposit Fee, Prep School Fee,
+ *   [Term] Full Semester (with strikethrough standard tuition & bold crimson discounted price), Cash Fees
+ */
+
+'use client';
+
+/**
+ * Helper to generate a deterministic initials avatar color/badge for university emblem
+ */
+function UniversityEmblem({ name = '' }) {
+  const initials = name
+    ? name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase()
+    : 'UN';
+
+  return (
+    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white font-bold text-base shadow-xs flex-shrink-0">
+      {initials}
+    </div>
+  );
+}
+
+/**
+ * Helper to format price numbers with commas (e.g., 5100 -> 5,100)
+ */
+function formatAmount(val) {
+  if (!val) return '—';
+  const num = parseFloat(String(val).replace(/,/g, ''));
+  if (isNaN(num)) return val;
+  return num.toLocaleString();
+}
+
+/**
+ * @param {Object} props
+ * @param {Object} props.program - Single program object
+ * @param {Function} props.onClick - Click handler to view university modal
+ */
+export function ProgramCard({ program, onClick }) {
+  const currency = program.currency_code ?? 'USD';
+
+  // Extract pricing array items if available
+  const pricingList = Array.isArray(program.pricing) ? program.pricing : [];
+  const primaryPricing = pricingList[0] ?? null;
+
+  // Extract availability badge
+  const availability = primaryPricing?.availability ?? 'Available';
+
+  // Compute pricing details
+  const standardTuition = primaryPricing?.standardTuition ?? null;
+  const discountedTuition = primaryPricing?.discountedTuition ?? null;
+  const cashPaymentAmount = primaryPricing?.cashPaymentAmount ?? null;
+  const termLabel = primaryPricing?.academicTerm ?? '2026 Full Semester';
+
+  const hasDiscount =
+    discountedTuition && standardTuition && discountedTuition !== standardTuition;
+
+  // Format website display URL without protocol
+  const displayWebsite = program.official_website
+    ? program.official_website.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    : null;
+
+  const locationText = [program.city, program.country].filter(Boolean).join(', ');
+
+  return (
+    <div
+      onClick={onClick}
+      className="group relative rounded-3xl border border-white/80 bg-white/65 backdrop-blur-xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_12px_40px_rgba(220,38,38,0.12)] hover:border-red-200/90 hover:bg-white/80 transition-all duration-300 cursor-pointer text-gray-800 min-h-[220px] flex flex-col justify-between"
+    >
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        {/* Left Column (Cols 1-4): Program Title, Language, Status & Location */}
+        <div className="md:col-span-4 flex flex-col justify-between space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-xl font-extrabold text-gray-900 group-hover:text-red-600 transition-colors leading-tight">
+              {program.title ?? '—'}
+            </h3>
+            {program.instruction_language && (
+              <p className="text-xs text-gray-400 font-medium">
+                ({program.instruction_language})
+              </p>
+            )}
+          </div>
+
+          <div>
+            <span className="inline-flex items-center gap-1.5 bg-emerald-50/70 backdrop-blur-xs text-emerald-700 border border-emerald-100/80 px-3 py-1 rounded-full text-xs font-semibold shadow-2xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              {availability}
+            </span>
+          </div>
+
+          {locationText && (
+            <div className="pt-4 flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+              <svg className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>{locationText}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Middle Column (Cols 5-8): University Logo, Name & Website */}
+        <div className="md:col-span-4 flex flex-col items-center justify-center text-center space-y-2 md:border-x md:border-gray-200/50 px-6 py-2">
+          <UniversityEmblem name={program.institution} />
+          <div className="space-y-1 w-full">
+            <h4 className="text-xs font-extrabold tracking-wider text-gray-900 uppercase">
+              {program.institution ?? '—'}
+            </h4>
+            {program.official_website ? (
+              <a
+                href={program.official_website}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 text-xs text-red-600 font-medium hover:underline justify-center max-w-full truncate"
+              >
+                <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+                <span className="truncate">{displayWebsite ?? program.official_website}</span>
+              </a>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Right Column (Cols 9-12): Academic & Pricing Key-Value Specs */}
+        <div className="md:col-span-4 space-y-1.5 text-xs text-gray-500 font-medium">
+          {/* Faculty */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-gray-500">Faculty</span>
+            <span className="font-bold text-gray-900 text-right truncate max-w-[200px]" title={program.academic_unit}>
+              {program.academic_unit ?? '—'}
+            </span>
+          </div>
+
+          {/* Degree */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-gray-500">Degree</span>
+            <span className="font-bold text-gray-900 text-right">
+              {program.qualification ?? '—'}
+            </span>
+          </div>
+
+          {/* Years */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-gray-500">Years</span>
+            <span className="font-bold text-gray-900 text-right">
+              {program.study_period ?? '—'}
+            </span>
+          </div>
+
+          {/* Deposit Fee */}
+          {program.deposit_amount ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500">Deposit Fee</span>
+              <span className="font-bold text-gray-900 text-right">
+                {formatAmount(program.deposit_amount)} {currency}
+              </span>
+            </div>
+          ) : null}
+
+          {/* Prep School Fee */}
+          {program.foundation_fee ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500">Prep School Fee</span>
+              <span className="font-bold text-gray-900 text-right">
+                {formatAmount(program.foundation_fee)} {currency}
+              </span>
+            </div>
+          ) : null}
+
+          <div className="border-t border-gray-100 my-2 pt-2 space-y-2">
+            {/* Term Pricing */}
+            {(discountedTuition || standardTuition) && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-red-600 text-xs">{termLabel}</span>
+                <div className="flex items-center gap-1.5">
+                  {hasDiscount ? (
+                    <span className="line-through text-gray-400 text-xs">
+                      {formatAmount(standardTuition)}
+                    </span>
+                  ) : null}
+                  <span className="font-extrabold text-gray-900 text-xs">
+                    {formatAmount(discountedTuition || standardTuition)} {currency}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Cash Fees Tinted Box */}
+            {cashPaymentAmount && cashPaymentAmount !== '0' ? (
+              <div className="rounded-2xl bg-amber-50/60 backdrop-blur-xs border border-amber-100/80 px-3.5 py-2.5 flex items-center justify-between mt-2 shadow-2xs">
+                <span className="font-bold text-xs text-amber-950">Cash Fees</span>
+                <span className="font-extrabold text-xs text-red-700">
+                  {formatAmount(cashPaymentAmount)} {currency}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

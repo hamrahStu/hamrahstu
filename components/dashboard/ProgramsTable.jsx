@@ -1,0 +1,376 @@
+/**
+ * components/dashboard/ProgramsTable.js
+ *
+ * Client Component: Sortable table of programs.
+ *
+ * Sorting is handled via URL search params → triggers server re-fetch.
+ * Row click opens the UniversityModal.
+ */
+
+'use client';
+
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useCallback, useState, useTransition } from 'react';
+import { UniversityModal } from './UniversityModal.jsx';
+import { ProgramCard } from './ProgramCard.jsx';
+
+const COLUMNS = [
+  { key: 'institution', label: 'University', sortable: true },
+  { key: 'title', label: 'Program', sortable: true },
+  { key: 'academic_unit', label: 'Faculty', sortable: true },
+  { key: 'qualification', label: 'Degree', sortable: true },
+  { key: 'instruction_language', label: 'Language', sortable: true },
+  { key: 'study_period', label: 'Duration', sortable: true },
+  { key: 'country', label: 'Country', sortable: true },
+  { key: 'city', label: 'City', sortable: true },
+  { key: 'campus_name', label: 'Campus', sortable: true },
+  { key: 'location', label: 'Location', sortable: true },
+  { key: 'currency_code', label: 'Currency', sortable: true },
+  { key: 'pricing', label: 'Tuition & Pricing', sortable: false },
+  { key: 'deposit_amount', label: 'Deposit', sortable: true },
+  { key: 'deposit_info', label: 'Deposit Info', sortable: false },
+  { key: 'foundation_fee', label: 'Foundation Fee', sortable: true },
+  { key: 'foundation_info', label: 'Foundation Info', sortable: false },
+  { key: 'official_website', label: 'Website', sortable: false },
+  { key: 'remarks', label: 'Remarks', sortable: false },
+];
+
+function SortIcon({ direction }) {
+  if (!direction) {
+    return <span className="ml-1 text-gray-300 font-normal">↕</span>;
+  }
+  return (
+    <span className="ml-1 text-red-600 font-bold">
+      {direction === 'asc' ? '↑' : '↓'}
+    </span>
+  );
+}
+
+/**
+ * Renders pricing standard vs discounted tuition badges if available
+ */
+function PricingCell({ pricing, currency }) {
+  if (!Array.isArray(pricing) || pricing.length === 0) {
+    return <span className="text-gray-400">—</span>;
+  }
+
+  return (
+    <div className="space-y-1 max-w-xs">
+      {pricing.map((item, idx) => {
+        const hasDiscount =
+          item.discountedTuition &&
+          item.standardTuition &&
+          item.discountedTuition !== item.standardTuition;
+
+        return (
+          <div key={idx} className="flex items-center gap-1.5 text-[11px] leading-tight">
+            {item.period && (
+              <span className="text-gray-500 font-medium">{item.period}:</span>
+            )}
+            {hasDiscount ? (
+              <>
+                <span className="line-through text-gray-400">
+                  {item.standardTuition}
+                </span>
+                <span className="font-bold text-red-700 bg-red-50 border border-red-100 px-1.5 py-0.5 rounded text-[10px]">
+                  {item.discountedTuition} {currency ?? ''}
+                </span>
+              </>
+            ) : (
+              <span className="font-semibold text-gray-800">
+                {item.discountedTuition || item.standardTuition || '—'} {currency ?? ''}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * @param {Object} props
+ * @param {Array} props.programs - Array of program rows
+ * @param {number} props.count - Total count (for display)
+ */
+export function ProgramsTable({ programs, count }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+
+  const [selectedUniversityId, setSelectedUniversityId] = useState(null);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
+
+  const currentSortBy = searchParams.get('sortBy') ?? 'institution';
+  const currentSortDir = searchParams.get('sortDir') ?? 'asc';
+
+  const handleSort = useCallback(
+    (colKey) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (params.get('sortBy') === colKey) {
+        params.set('sortDir', currentSortDir === 'asc' ? 'desc' : 'asc');
+      } else {
+        params.set('sortBy', colKey);
+        params.set('sortDir', 'asc');
+      }
+      params.delete('page');
+      startTransition(() => {
+        router.push(`${pathname}?${params.toString()}`);
+      });
+    },
+    [router, pathname, searchParams, currentSortDir]
+  );
+
+  const handleRowClick = useCallback((program) => {
+    if (program.institution_id) {
+      setSelectedUniversityId(program.institution_id);
+    }
+  }, []);
+
+  if (programs.length === 0) {
+    return (
+      <div className="rounded-2xl border border-gray-200 bg-white p-12 text-center text-sm text-gray-500 shadow-sm">
+        No programs match your current filters. Try adjusting or clearing them.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Header bar showing count, pending indicator & View Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-600 px-1 font-medium gap-2">
+        <div>
+          Showing <span className="font-bold text-gray-900">{count.toLocaleString()}</span> matching programs
+          {isPending && (
+            <span className="ml-2.5 inline-flex items-center gap-1.5 text-red-600 font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-ping" />
+              Updating results…
+            </span>
+          )}
+        </div>
+
+        {/* View Switcher segmented control */}
+        <div className="flex items-center gap-3">
+          <span className="text-gray-400 text-xs hidden sm:inline">
+            Click any card for details
+          </span>
+          <div className="inline-flex rounded-xl bg-white/50 backdrop-blur-md p-1 border border-white/70 shadow-2xs">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
+                viewMode === 'grid'
+                  ? 'bg-red-600 text-white font-semibold shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900 font-medium'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              Grid Cards
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
+                viewMode === 'table'
+                  ? 'bg-red-600 text-white font-semibold shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900 font-medium'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Table View
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Grid Cards View */}
+      {viewMode === 'grid' ? (
+        <div className="space-y-3.5">
+          {programs.map((program) => (
+            <ProgramCard
+              key={program.program_id ?? program.id}
+              program={program}
+              onClick={() => handleRowClick(program)}
+            />
+          ))}
+        </div>
+      ) : (
+        /* Compressed Table View */
+        <div className="overflow-x-auto rounded-3xl border border-white/80 bg-white/65 backdrop-blur-xl shadow-lg scrollbar-thin">
+          <table className="min-w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="bg-gray-100/90 text-gray-700 uppercase tracking-wider font-bold text-[10px]">
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.key}
+                    scope="col"
+                    className={`py-2.5 px-3 border-b-2 border-r border-gray-200 last:border-r-0 whitespace-nowrap ${
+                      col.sortable
+
+                      ? 'cursor-pointer select-none hover:bg-gray-200/80 hover:text-red-700 transition-colors'
+                      : ''
+                  }`}
+                  onClick={col.sortable ? () => handleSort(col.key) : undefined}
+                >
+                  <div className="flex items-center gap-1">
+                    <span>{col.label}</span>
+                    {col.sortable && (
+                      <SortIcon
+                        direction={currentSortBy === col.key ? currentSortDir : null}
+                      />
+                    )}
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-gray-100 bg-white font-medium text-gray-800">
+            {programs.map((program) => (
+              <tr
+                key={program.program_id ?? program.id}
+                id={`program-row-${program.program_id ?? program.id}`}
+                onClick={() => handleRowClick(program)}
+                className="cursor-pointer transition-colors hover:bg-red-50/60 active:bg-red-100/50"
+                title="Click to view university details"
+              >
+                {/* 1. University */}
+                <td className="py-2 px-3 border-r border-gray-100 font-bold text-gray-900 whitespace-nowrap">
+                  {program.institution ?? '—'}
+                </td>
+
+                {/* 2. Program Title */}
+                <td className="py-2 px-3 border-r border-gray-100 text-red-950 font-semibold whitespace-nowrap">
+                  {program.title ?? '—'}
+                </td>
+
+                {/* 3. Faculty */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap">
+                  {program.academic_unit ?? '—'}
+                </td>
+
+                {/* 4. Degree */}
+                <td className="py-2 px-3 border-r border-gray-100 whitespace-nowrap">
+                  {program.qualification ? (
+                    <span className="inline-block bg-gray-100 text-gray-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gray-200">
+                      {program.qualification}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+
+                {/* 5. Language */}
+                <td className="py-2 px-3 border-r border-gray-100 whitespace-nowrap">
+                  {program.instruction_language ? (
+                    <span className="inline-block bg-red-50 text-red-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-red-100">
+                      {program.instruction_language}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+
+                {/* 6. Duration */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap">
+                  {program.study_period ?? '—'}
+                </td>
+
+                {/* 7. Country */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-700 whitespace-nowrap">
+                  {program.country ?? '—'}
+                </td>
+
+                {/* 8. City */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-700 whitespace-nowrap">
+                  {program.city ?? '—'}
+                </td>
+
+                {/* 9. Campus */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap">
+                  {program.campus_name ?? '—'}
+                </td>
+
+                {/* 10. Location */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap">
+                  {program.location ?? '—'}
+                </td>
+
+                {/* 11. Currency */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 font-semibold whitespace-nowrap">
+                  {program.currency_code ?? '—'}
+                </td>
+
+                {/* 12. Tuition & Pricing */}
+                <td className="py-2 px-3 border-r border-gray-100 whitespace-nowrap">
+                  <PricingCell
+                    pricing={program.pricing}
+                    currency={program.currency_code}
+                  />
+                </td>
+
+                {/* 13. Deposit */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-700 whitespace-nowrap">
+                  {program.deposit_amount
+                    ? `${program.deposit_amount} ${program.currency_code ?? ''}`
+                    : '—'}
+                </td>
+
+                {/* 14. Deposit Info */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap max-w-xs truncate" title={program.deposit_info}>
+                  {program.deposit_info ?? '—'}
+                </td>
+
+                {/* 15. Foundation Fee */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-700 whitespace-nowrap">
+                  {program.foundation_fee
+                    ? `${program.foundation_fee} ${program.currency_code ?? ''}`
+                    : '—'}
+                </td>
+
+                {/* 16. Foundation Info */}
+                <td className="py-2 px-3 border-r border-gray-100 text-gray-600 whitespace-nowrap max-w-xs truncate" title={program.foundation_info}>
+                  {program.foundation_info ?? '—'}
+                </td>
+
+                {/* 17. Website */}
+                <td className="py-2 px-3 border-r border-gray-100 whitespace-nowrap">
+                  {program.official_website ? (
+                    <a
+                      href={program.official_website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-red-600 underline hover:text-red-800 font-semibold"
+                    >
+                      Visit
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+
+                {/* 18. Remarks */}
+                <td className="py-2 px-3 text-gray-600 whitespace-nowrap max-w-xs truncate" title={program.remarks}>
+                  {program.remarks ?? '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      )}
+
+      {/* University detail modal */}
+      {selectedUniversityId && (
+        <UniversityModal
+          universityId={selectedUniversityId}
+          onClose={() => setSelectedUniversityId(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -30,8 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — never commit real secrets
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ─── Project-specific ────────────────────────────────────────────────────────
+
+# Large data source files (sensitive / used for one-time DB import only)
+programs.json
+universities.json
+
+# Local data directory (if populated)
+/data/
+
+# OS / editor artifacts
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/settings.json
