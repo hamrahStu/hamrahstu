@@ -83,6 +83,14 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
     ? program.official_website.replace(/^https?:\/\//, '').replace(/\/$/, '')
     : null;
 
+  // Ensure URL always has a protocol so it opens as an external link,
+  // not a relative path on this domain (e.g. "www.foo.com" → "https://www.foo.com")
+  const websiteHref = program.official_website
+    ? /^https?:\/\//.test(program.official_website)
+      ? program.official_website
+      : `https://${program.official_website}`
+    : null;
+
   const locationText = [program.city, program.country].filter(Boolean).join(', ');
 
   // Keyboard handler: activate on Enter or Space
@@ -146,7 +154,7 @@ export const ProgramCard = memo(function ProgramCard({ program, onClick }) {
             </h4>
             {program.official_website ? (
               <a
-                href={program.official_website}
+                href={websiteHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}

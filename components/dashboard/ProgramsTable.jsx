@@ -372,7 +372,11 @@ export function ProgramsTable({ programs, count }) {
                   <td className="py-2 px-3 border-r border-slate-100 whitespace-nowrap">
                     {program.official_website ? (
                       <a
-                        href={program.official_website}
+                        href={
+                          /^https?:\/\//.test(program.official_website)
+                            ? program.official_website
+                            : `https://${program.official_website}`
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}

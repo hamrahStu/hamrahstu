@@ -226,7 +226,11 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
 
                   {university.website && (
                     <a
-                      href={university.website}
+                      href={
+                        /^https?:\/\//.test(university.website)
+                          ? university.website
+                          : `https://${university.website}`
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Visit ${university.name ?? 'university'} website (opens in new tab)`}
