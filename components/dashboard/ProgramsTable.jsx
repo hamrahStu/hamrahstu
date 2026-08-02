@@ -11,7 +11,6 @@
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCallback, useState, useTransition } from 'react';
-import { UniversityModal, prefetchUniversity } from './UniversityModal.jsx';
 import { ProgramCard } from './ProgramCard.jsx';
 
 const COLUMNS = [
@@ -99,8 +98,6 @@ export function ProgramsTable({ programs, count }) {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const [selectedUniversityId, setSelectedUniversityId] = useState(null);
-  const [selectedInstitutionName, setSelectedInstitutionName] = useState(null);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
 
   const currentSortBy = searchParams.get('sortBy') ?? 'institution';
@@ -125,10 +122,9 @@ export function ProgramsTable({ programs, count }) {
 
   const handleRowClick = useCallback((program) => {
     if (program.institution_id) {
-      setSelectedUniversityId(program.institution_id);
-      setSelectedInstitutionName(program.institution ?? null);
+      router.push(`/dashboard/universities/${program.institution_id}`);
     }
-  }, []);
+  }, [router]);
 
   if (programs.length === 0) {
     return (
@@ -204,7 +200,6 @@ export function ProgramsTable({ programs, count }) {
             <div key={program.program_id ?? program.id} role="listitem" className="program-card-item">
               <ProgramCard
                 program={program}
-                onClick={() => handleRowClick(program)}
               />
             </div>
           ))}
@@ -262,7 +257,6 @@ export function ProgramsTable({ programs, count }) {
                   key={program.program_id ?? program.id}
                   id={`program-row-${program.program_id ?? program.id}`}
                   onClick={() => handleRowClick(program)}
-                  onMouseEnter={() => program.institution_id && prefetchUniversity(program.institution_id)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleRowClick(program); } }}
                   tabIndex={0}
                   role="row"
@@ -400,14 +394,6 @@ export function ProgramsTable({ programs, count }) {
         </div>
       )}
 
-      {/* University detail modal */}
-      {selectedUniversityId && (
-        <UniversityModal
-          universityId={selectedUniversityId}
-          institutionName={selectedInstitutionName}
-          onClose={() => { setSelectedUniversityId(null); setSelectedInstitutionName(null); }}
-        />
-      )}
     </div>
   );
 }
