@@ -4,7 +4,9 @@
  * Client Component: Sortable table of programs.
  *
  * Sorting is handled via URL search params → triggers server re-fetch.
- * Row click opens the UniversityModal.
+ * Row click navigates to the university detail page.
+ *
+ * Column labels match the ProgramCard grid view labels.
  */
 
 'use client';
@@ -12,6 +14,7 @@
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCallback, useState, useTransition } from 'react';
 import { ProgramCard } from './ProgramCard.jsx';
+import { exportToExcel, exportToPDF } from '../../lib/export.js';
 
 const COLUMNS = [
   { key: 'institution', label: 'University', sortable: true },
@@ -19,17 +22,17 @@ const COLUMNS = [
   { key: 'academic_unit', label: 'Faculty', sortable: true },
   { key: 'qualification', label: 'Degree', sortable: true },
   { key: 'instruction_language', label: 'Language', sortable: true },
-  { key: 'study_period', label: 'Duration', sortable: true },
+  { key: 'study_period', label: 'Years', sortable: true },
   { key: 'country', label: 'Country', sortable: true },
   { key: 'city', label: 'City', sortable: true },
   { key: 'campus_name', label: 'Campus', sortable: true },
   { key: 'location', label: 'Location', sortable: true },
   { key: 'currency_code', label: 'Currency', sortable: true },
   { key: 'pricing', label: 'Tuition & Pricing', sortable: false },
-  { key: 'deposit_amount', label: 'Deposit', sortable: true },
+  { key: 'deposit_amount', label: 'Deposit Fee', sortable: true },
   { key: 'deposit_info', label: 'Deposit Info', sortable: false },
-  { key: 'foundation_fee', label: 'Foundation Fee', sortable: true },
-  { key: 'foundation_info', label: 'Foundation Info', sortable: false },
+  { key: 'foundation_fee', label: 'Prep School Fee', sortable: true },
+  { key: 'foundation_info', label: 'Prep School Info', sortable: false },
   { key: 'official_website', label: 'Website', sortable: false },
   { key: 'remarks', label: 'Remarks', sortable: false },
 ];
@@ -88,6 +91,43 @@ function PricingCell({ pricing, currency }) {
 }
 
 /**
+ * Export action button
+ */
+function ExportButton({ onClick, icon, label, id }) {
+  const [loading, setLoading] = useState(false);
+
+  const handleClick = async () => {
+    setLoading(true);
+    try {
+      await onClick();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <button
+      id={id}
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      aria-label={label}
+      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50/90 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+    >
+      {loading ? (
+        <svg className="h-3.5 w-3.5 animate-spin text-rose-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+      ) : (
+        <span aria-hidden="true">{icon}</span>
+      )}
+      {label}
+    </button>
+  );
+}
+
+/**
  * @param {Object} props
  * @param {Array} props.programs - Array of program rows
  * @param {number} props.count - Total count (for display)
@@ -126,6 +166,14 @@ export function ProgramsTable({ programs, count }) {
     }
   }, [router]);
 
+  // Filename based on filters
+  const getFilename = () => {
+    const search = searchParams.get('search');
+    const univ = searchParams.get('university');
+    const base = search ? `programs-${search}` : univ ? `programs-${univ}` : 'programs';
+    return base.replace(/[^a-z0-9_-]/gi, '_').substring(0, 40);
+  };
+
   if (programs.length === 0) {
     return (
       <div role="status" className="rounded-2xl border border-slate-200/80 bg-white/80 p-12 text-center text-sm text-slate-500 shadow-sm">
@@ -136,7 +184,7 @@ export function ProgramsTable({ programs, count }) {
 
   return (
     <div className="space-y-4">
-      {/* Header bar showing count, pending indicator & View Switcher */}
+      {/* Header bar showing count, pending indicator, View Switcher & Export */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 px-1 font-medium gap-2">
         {/* aria-live so screen readers announce filter result changes */}
         <div aria-live="polite" aria-atomic="true">
@@ -149,11 +197,30 @@ export function ProgramsTable({ programs, count }) {
           )}
         </div>
 
-        {/* View Switcher segmented control */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Export Buttons */}
+          <div className="flex items-center gap-1.5">
+            <ExportButton
+              id="export-excel"
+              icon="📊"
+              label="Excel"
+              onClick={() => exportToExcel(programs, getFilename())}
+            />
+            <ExportButton
+              id="export-pdf"
+              icon="📄"
+              label="PDF"
+              onClick={() => exportToPDF(programs, getFilename())}
+            />
+          </div>
+
+          <span className="text-slate-300 hidden sm:inline" aria-hidden="true">|</span>
+
           <span className="text-slate-400 text-xs hidden sm:inline" aria-hidden="true">
             Click any card for details
           </span>
+
+          {/* View Switcher segmented control */}
           <div
             role="group"
             aria-label="View mode"
@@ -300,7 +367,7 @@ export function ProgramsTable({ programs, count }) {
                     )}
                   </td>
 
-                  {/* 6. Duration */}
+                  {/* 6. Years (was "Duration") */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
                     {program.study_period ?? '—'}
                   </td>
@@ -338,7 +405,7 @@ export function ProgramsTable({ programs, count }) {
                     />
                   </td>
 
-                  {/* 13. Deposit */}
+                  {/* 13. Deposit Fee (was "Deposit") */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
                     {program.deposit_amount
                       ? `${program.deposit_amount} ${program.currency_code ?? ''}`
@@ -350,14 +417,14 @@ export function ProgramsTable({ programs, count }) {
                     {program.deposit_info ?? '—'}
                   </td>
 
-                  {/* 15. Foundation Fee */}
+                  {/* 15. Prep School Fee (was "Foundation Fee") */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
                     {program.foundation_fee
                       ? `${program.foundation_fee} ${program.currency_code ?? ''}`
                       : '—'}
                   </td>
 
-                  {/* 16. Foundation Info */}
+                  {/* 16. Prep School Info (was "Foundation Info") */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap max-w-xs truncate" title={program.foundation_info}>
                     {program.foundation_info ?? '—'}
                   </td>

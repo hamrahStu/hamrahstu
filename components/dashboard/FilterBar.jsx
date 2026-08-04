@@ -6,6 +6,8 @@
  * Each filter selection updates URL search params, which triggers the
  * Server Component (dashboard/page.js) to re-fetch filtered data from PostgreSQL.
  * Nothing is downloaded to the browser — all filtering is server-side.
+ *
+ * Multi-select: each filter stores a comma-separated list of values in the URL.
  */
 
 'use client';
@@ -13,7 +15,7 @@
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCallback, useRef, useTransition } from 'react';
 import { Spinner } from '../ui/Spinner.jsx';
-import { Combobox } from '../ui/Combobox.jsx';
+import { MultiCombobox } from '../ui/MultiCombobox.jsx';
 
 /**
  * @param {Object} props
@@ -68,6 +70,7 @@ export function FilterBar({ options }) {
     { key: 'currency', label: 'Currency', options: options.currencies ?? [] },
   ];
 
+  // Count active filters (count multi-select filters that have at least one value)
   const activeFilterCount = Array.from(searchParams.keys()).filter(
     (k) => k !== 'page' && k !== 'sortBy' && k !== 'sortDir'
   ).length;
@@ -107,7 +110,7 @@ export function FilterBar({ options }) {
         />
       </div>
 
-      {/* Grid of filter searchable comboboxes */}
+      {/* Grid of filter searchable multi-select comboboxes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
         {filters.map(({ key, label, options: opts }) => (
           <div key={key} className="space-y-1">
@@ -117,7 +120,7 @@ export function FilterBar({ options }) {
             >
               {label}
             </label>
-            <Combobox
+            <MultiCombobox
               id={`filter-${key}`}
               value={searchParams.get(key) ?? ''}
               onChange={(val) => updateParam(key, val)}
