@@ -1,5 +1,5 @@
 /**
- * components/dashboard/FilterBar.js
+ * components/dashboard/FilterBar.jsx
  *
  * Client Component: Filter bar for the dashboard.
  *
@@ -8,14 +8,42 @@
  * Nothing is downloaded to the browser — all filtering is server-side.
  *
  * Multi-select: each filter stores a comma-separated list of values in the URL.
+ *
+ * Performance: filter state is held locally (pendingFilters) so chips appear
+ * instantly on every click. A single debounced router.push fires 400ms after
+ * the last interaction — multiple rapid selections produce only ONE server request.
  */
 
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useCallback, useRef, useTransition } from 'react';
+import { useCallback, useRef, useTransition, useState, useEffect } from 'react';
 import { Spinner } from '../ui/Spinner.jsx';
 import { MultiCombobox } from '../ui/MultiCombobox.jsx';
+
+/** Keys that drive the multi-select filter comboboxes */
+const FILTER_KEYS = [
+  'university',
+  'faculty',
+  'program',
+  'degree',
+  'language',
+  'country',
+  'city',
+  'studyPeriod',
+  'currency',
+];
+
+/**
+ * Read the initial filter values from URL search params into a plain object.
+ */
+function readFiltersFromParams(searchParams) {
+  const out = {};
+  for (const key of FILTER_KEYS) {
+    out[key] = searchParams.get(key) ?? '';
+  }
+  return out;
+}
 
 /**
  * @param {Object} props
@@ -26,18 +54,44 @@ export function FilterBar({ options }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const searchDebounceRef = useRef(null);
 
-  // Build a new URLSearchParams from the current ones, update a key, reset page
-  const updateParam = useCallback(
-    (key, value) => {
+  // ---------------------------------------------------------------------------
+  // Local pending filter state — updated instantly on every chip click so the
+  // UI feels responsive. A debounced flush then pushes it to the URL.
+  // ---------------------------------------------------------------------------
+  const [pendingFilters, setPendingFilters] = useState(() =>
+    readFiltersFromParams(searchParams)
+  );
+
+  // Keep pendingFilters in sync when the URL changes from an external source
+  // (e.g. browser back/forward, Reset button, or the search input).
+  useEffect(() => {
+    setPendingFilters(readFiltersFromParams(searchParams));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.toString()]);
+
+  // Debounce ref — cleared on every new selection
+  const flushTimerRef = useRef(null);
+
+  /**
+   * Flush the current pendingFilters to the URL.
+   * Called once, 400ms after the last onChange — collapsing N clicks → 1 push.
+   */
+  const flushToUrl = useCallback(
+    (filters) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (value) {
-        params.set(key, value);
-      } else {
-        params.delete(key);
+
+      // Apply every filter key from the snapshot
+      for (const key of FILTER_KEYS) {
+        const val = filters[key];
+        if (val) {
+          params.set(key, val);
+        } else {
+          params.delete(key);
+        }
       }
       params.delete('page'); // Reset to page 1 on filter change
+
       startTransition(() => {
         router.push(`${pathname}?${params.toString()}`);
       });
@@ -45,17 +99,48 @@ export function FilterBar({ options }) {
     [router, pathname, searchParams]
   );
 
+  /**
+   * Called by MultiCombobox on every selection toggle.
+   * 1. Updates local state immediately → chip appears/disappears instantly.
+   * 2. Resets the debounce timer → URL push deferred by 400ms.
+   */
+  const handleFilterChange = useCallback(
+    (key, val) => {
+      setPendingFilters((prev) => {
+        const next = { ...prev, [key]: val };
+
+        // Debounce the URL flush with the latest snapshot
+        if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+        flushTimerRef.current = setTimeout(() => flushToUrl(next), 400);
+
+        return next;
+      });
+    },
+    [flushToUrl]
+  );
+
+  // ---------------------------------------------------------------------------
+  // Search input — has its own debounce (operates directly on URL, not via
+  // pendingFilters, because it's a text field rather than a multi-select).
+  // ---------------------------------------------------------------------------
+  const searchDebounceRef = useRef(null);
+
   const handleSearchChange = useCallback(
     (e) => {
       const value = e.target.value;
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current);
-      }
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       searchDebounceRef.current = setTimeout(() => {
-        updateParam('search', value);
+        const params = new URLSearchParams(searchParams.toString());
+        if (value) {
+          params.set('search', value);
+        } else {
+          params.delete('search');
+        }
+        params.delete('page');
+        startTransition(() => router.push(`${pathname}?${params.toString()}`));
       }, 400);
     },
-    [updateParam]
+    [router, pathname, searchParams]
   );
 
   const filters = [
@@ -70,7 +155,7 @@ export function FilterBar({ options }) {
     { key: 'currency', label: 'Currency', options: options.currencies ?? [] },
   ];
 
-  // Count active filters (count multi-select filters that have at least one value)
+  // Count active filters based on the committed URL (not pending local state)
   const activeFilterCount = Array.from(searchParams.keys()).filter(
     (k) => k !== 'page' && k !== 'sortBy' && k !== 'sortDir'
   ).length;
@@ -122,8 +207,8 @@ export function FilterBar({ options }) {
             </label>
             <MultiCombobox
               id={`filter-${key}`}
-              value={searchParams.get(key) ?? ''}
-              onChange={(val) => updateParam(key, val)}
+              value={pendingFilters[key] ?? ''}
+              onChange={(val) => handleFilterChange(key, val)}
               options={opts}
               placeholder={`All ${label.replace('Program / Major', 'Programs / Majors')}s...`}
             />
@@ -151,6 +236,8 @@ export function FilterBar({ options }) {
           <button
             id="clear-filters"
             onClick={() => {
+              if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+              setPendingFilters(readFiltersFromParams(new URLSearchParams()));
               startTransition(() => router.push(pathname));
             }}
             aria-label="Reset all filters"
