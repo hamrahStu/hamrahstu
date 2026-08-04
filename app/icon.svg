@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e11d48"/>
+      <stop offset="100%" style="stop-color:#be123c"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background matching login icon style -->
+  <rect width="32" height="32" rx="8" fill="url(#bg)"/>
+  <!-- Graduation/school icon (scaled & centered from 24x24 viewBox to 32x32) -->
+  <g transform="translate(4, 4) scale(1)">
+    <path
+      d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.89 9L12 4.57 20.11 9 12 13.43 3.89 9zM5 13.26v4.66l7 3.82 7-3.82v-4.66l-7 3.82-7-3.82z"
+      fill="white"
+    />
+  </g>
+</svg>
