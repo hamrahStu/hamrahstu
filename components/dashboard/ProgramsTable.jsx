@@ -15,24 +15,25 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCallback, useState, useTransition } from 'react';
 import { ProgramCard } from './ProgramCard.jsx';
 import { exportToExcel, exportToPDF } from '../../lib/export.js';
+import { getUserProfile } from '../../lib/users.js';
 
 const COLUMNS = [
   { key: 'institution', label: 'University', sortable: true },
   { key: 'title', label: 'Program', sortable: true },
-  { key: 'academic_unit', label: 'Faculty', sortable: true },
   { key: 'qualification', label: 'Degree', sortable: true },
   { key: 'instruction_language', label: 'Language', sortable: true },
+  { key: 'pricing', label: 'Tuition & Pricing', sortable: false },
+  { key: 'deposit_amount', label: 'Deposit Fee for Visa', sortable: true },
+  { key: 'deposit_info', label: 'Deposit Info', sortable: false },
+  { key: 'foundation_fee', label: 'Language Course Fee', sortable: true },
+  { key: 'foundation_info', label: 'Language Course Info', sortable: false },
+  { key: 'academic_unit', label: 'Faculty', sortable: true },
   { key: 'study_period', label: 'Years', sortable: true },
   { key: 'country', label: 'Country', sortable: true },
   { key: 'city', label: 'City', sortable: true },
   { key: 'campus_name', label: 'Campus', sortable: true },
   { key: 'location', label: 'Location', sortable: true },
   { key: 'currency_code', label: 'Currency', sortable: true },
-  { key: 'pricing', label: 'Tuition & Pricing', sortable: false },
-  { key: 'deposit_amount', label: 'Deposit Fee', sortable: true },
-  { key: 'deposit_info', label: 'Deposit Info', sortable: false },
-  { key: 'foundation_fee', label: 'Prep School Fee', sortable: true },
-  { key: 'foundation_info', label: 'Prep School Info', sortable: false },
   { key: 'official_website', label: 'Website', sortable: false },
   { key: 'remarks', label: 'Remarks', sortable: false },
 ];
@@ -210,7 +211,16 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
               id="export-pdf"
               icon="📄"
               label="PDF"
-              onClick={() => exportToPDF(programs, getFilename(), userEmail)}
+              onClick={() => {
+                const profile = getUserProfile(userEmail);
+                exportToPDF(
+                  programs,
+                  getFilename(),
+                  userEmail,
+                  profile?.name ?? '',
+                  profile?.phone ?? ''
+                );
+              }}
             />
           </div>
 
@@ -340,12 +350,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
                     {program.title ?? '—'}
                   </td>
 
-                  {/* 3. Faculty */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
-                    {program.academic_unit ?? '—'}
-                  </td>
-
-                  {/* 4. Degree */}
+                  {/* 3. Degree */}
                   <td className="py-2 px-3 border-r border-slate-100 whitespace-nowrap">
                     {program.qualification ? (
                       <span className="inline-block bg-slate-100 text-slate-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-slate-200">
@@ -356,7 +361,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
                     )}
                   </td>
 
-                  {/* 5. Language */}
+                  {/* 4. Language */}
                   <td className="py-2 px-3 border-r border-slate-100 whitespace-nowrap">
                     {program.instruction_language ? (
                       <span className="inline-block bg-rose-50 text-rose-800 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-rose-200/80">
@@ -367,37 +372,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
                     )}
                   </td>
 
-                  {/* 6. Years (was "Duration") */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
-                    {program.study_period ?? '—'}
-                  </td>
-
-                  {/* 7. Country */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
-                    {program.country ?? '—'}
-                  </td>
-
-                  {/* 8. City */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
-                    {program.city ?? '—'}
-                  </td>
-
-                  {/* 9. Campus */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
-                    {program.campus_name ?? '—'}
-                  </td>
-
-                  {/* 10. Location */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
-                    {program.location ?? '—'}
-                  </td>
-
-                  {/* 11. Currency */}
-                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 font-semibold whitespace-nowrap">
-                    {program.currency_code ?? '—'}
-                  </td>
-
-                  {/* 12. Tuition & Pricing */}
+                  {/* 5. Tuition & Pricing */}
                   <td className="py-2 px-3 border-r border-slate-100 whitespace-nowrap">
                     <PricingCell
                       pricing={program.pricing}
@@ -405,28 +380,63 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
                     />
                   </td>
 
-                  {/* 13. Deposit Fee (was "Deposit") */}
+                  {/* 6. Deposit Fee for Visa */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
                     {program.deposit_amount
                       ? `${program.deposit_amount} ${program.currency_code ?? ''}`
                       : '—'}
                   </td>
 
-                  {/* 14. Deposit Info */}
+                  {/* 7. Deposit Info */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap max-w-xs truncate" title={program.deposit_info}>
                     {program.deposit_info ?? '—'}
                   </td>
 
-                  {/* 15. Prep School Fee (was "Foundation Fee") */}
+                  {/* 8. Language Course Fee */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
                     {program.foundation_fee
                       ? `${program.foundation_fee} ${program.currency_code ?? ''}`
                       : '—'}
                   </td>
 
-                  {/* 16. Prep School Info (was "Foundation Info") */}
+                  {/* 9. Language Course Info */}
                   <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap max-w-xs truncate" title={program.foundation_info}>
                     {program.foundation_info ?? '—'}
+                  </td>
+
+                  {/* 10. Faculty */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
+                    {program.academic_unit ?? '—'}
+                  </td>
+
+                  {/* 11. Years */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
+                    {program.study_period ?? '—'}
+                  </td>
+
+                  {/* 12. Country */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
+                    {program.country ?? '—'}
+                  </td>
+
+                  {/* 13. City */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">
+                    {program.city ?? '—'}
+                  </td>
+
+                  {/* 14. Campus */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
+                    {program.campus_name ?? '—'}
+                  </td>
+
+                  {/* 15. Location */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">
+                    {program.location ?? '—'}
+                  </td>
+
+                  {/* 16. Currency */}
+                  <td className="py-2 px-3 border-r border-slate-100 text-slate-600 font-semibold whitespace-nowrap">
+                    {program.currency_code ?? '—'}
                   </td>
 
                   {/* 17. Website */}

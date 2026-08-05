@@ -6,7 +6,7 @@
  * Layout:
  * - Left section: Program title, language (e.g. (Turkish)), Available green badge
  * - Middle section: University seal/logo emblem, BEYKENT UNIVERSITY, website link
- * - Right section: Faculty, Degree, Years, Deposit Fee, Prep School Fee,
+ * - Right section: Faculty, Degree, Years, Deposit Fee for Visa, Language Course Fee,
  *   [Term] Full Semester (with strikethrough standard tuition & bold crimson discounted price), Cash Fees
  *
  * Accessibility:
@@ -197,7 +197,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {/* Deposit Fee */}
         {program.deposit_amount ? (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500">Deposit Fee</span>
+            <span className="text-slate-500">Deposit Fee for Visa</span>
             <span className="font-bold text-slate-900 text-right">
               {formatAmount(program.deposit_amount)} {currency}
             </span>
@@ -207,7 +207,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {/* Prep School Fee */}
         {program.foundation_fee ? (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500">Prep School Fee</span>
+            <span className="text-slate-500">Language Course Fee</span>
             <span className="font-bold text-slate-900 text-right">
               {formatAmount(program.foundation_fee)} {currency}
             </span>
