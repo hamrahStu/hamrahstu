@@ -132,7 +132,7 @@ function ExportButton({ onClick, icon, label, id }) {
  * @param {Array} props.programs - Array of program rows
  * @param {number} props.count - Total count (for display)
  */
-export function ProgramsTable({ programs, count }) {
+export function ProgramsTable({ programs, count, userEmail = '' }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -210,7 +210,7 @@ export function ProgramsTable({ programs, count }) {
               id="export-pdf"
               icon="📄"
               label="PDF"
-              onClick={() => exportToPDF(programs, getFilename())}
+              onClick={() => exportToPDF(programs, getFilename(), userEmail)}
             />
           </div>
 

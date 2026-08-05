@@ -16,6 +16,7 @@ import { ProgramsTable } from '../../components/dashboard/ProgramsTable.jsx';
 import { Pagination } from '../../components/dashboard/Pagination.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { getPrograms, getFilterOptions } from '../../lib/db/programs';
+import { createSupabaseServerClient } from '../../lib/supabase/server';
 
 const PAGE_SIZE = 50;
 
@@ -29,6 +30,11 @@ export default async function DashboardPage({ searchParams }) {
   const page = Math.max(1, parseInt(params.page ?? '1', 10));
   const sortBy = params.sortBy ?? 'institution';
   const sortDir = params.sortDir ?? 'asc';
+
+  // Fetch the logged-in user's email for the PDF export header
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userEmail = user?.email ?? '';
 
   // Run filter options and programs fetch in parallel
   const [filterOptions, programsResult] = await Promise.all([
@@ -86,7 +92,7 @@ export default async function DashboardPage({ searchParams }) {
             </div>
           }
         >
-          <ProgramsTable programs={programs} count={count} />
+          <ProgramsTable programs={programs} count={count} userEmail={userEmail} />
         </Suspense>
       )}
 
