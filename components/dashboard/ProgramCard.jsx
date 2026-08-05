@@ -121,11 +121,28 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         </div>
 
         <div>
-          <span className="inline-flex items-center gap-1.5 bg-emerald-50/80 backdrop-blur-xs text-emerald-800 border border-emerald-200/80 px-3 py-1 rounded-full text-xs font-bold shadow-2xs">
-            {/* Decorative status dot — hidden from screen readers */}
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-status-pulse" />
-            {availability}
-          </span>
+          {(() => {
+            const statusKey = availability?.toLowerCase?.() ?? '';
+            const isClosed = statusKey === 'closed';
+            const isQuotaFull = statusKey === 'quota full';
+            const badgeCls = isClosed
+              ? 'bg-red-50/80 text-red-800 border-red-200/80'
+              : isQuotaFull
+              ? 'bg-orange-50/80 text-orange-800 border-orange-200/80'
+              : 'bg-emerald-50/80 text-emerald-800 border-emerald-200/80';
+            const dotCls = isClosed
+              ? 'bg-red-500'
+              : isQuotaFull
+              ? 'bg-orange-500'
+              : 'bg-emerald-500';
+            return (
+              <span className={`inline-flex items-center gap-1.5 backdrop-blur-xs border px-3 py-1 rounded-full text-xs font-bold shadow-2xs ${badgeCls}`}>
+                {/* Decorative status dot — hidden from screen readers */}
+                <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full animate-status-pulse ${dotCls}`} />
+                {availability}
+              </span>
+            );
+          })()}
         </div>
 
         {locationText && (
