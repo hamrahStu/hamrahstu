@@ -17,6 +17,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Spinner } from '../ui/Spinner.jsx';
+import { UniversityLogo } from '../ui/UniversityLogo.jsx';
 
 const TABS = [
   { id: 'all', label: 'All Details', icon: '📋' },
@@ -198,10 +199,13 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pr-10">
             {/* Logo emblem */}
-            <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-inner flex-shrink-0">
-              <svg aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
+            <div aria-hidden="true" className="flex-shrink-0">
+              <UniversityLogo
+                universityId={universityId}
+                name={university?.name ?? institutionName ?? ''}
+                size="lg"
+                className="border-2 border-white/40 shadow-md shadow-black/20"
+              />
             </div>
 
             <div className="space-y-1.5">

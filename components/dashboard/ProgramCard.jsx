@@ -23,30 +23,9 @@
 
 import { memo } from 'react';
 import Link from 'next/link';
+import { UniversityLogo } from '@/components/ui/UniversityLogo';
 
-/**
- * Helper to generate a deterministic initials avatar color/badge for university emblem
- */
-function UniversityEmblem({ name = '' }) {
-  const initials = name
-    ? name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0])
-        .join('')
-        .toUpperCase()
-    : 'UN';
 
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white font-extrabold text-base shadow-sm shadow-rose-600/30 flex-shrink-0"
-    >
-      {initials}
-    </div>
-  );
-}
 
 /**
  * Helper to format price numbers with commas (e.g., 5100 -> 5,100)
@@ -158,7 +137,11 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
 
       {/* Middle Column (Cols 5-8): University Logo, Name & Website */}
       <div className="md:col-span-4 flex flex-col items-center justify-center text-center space-y-2.5 md:border-x md:border-slate-200/60 px-6 py-2">
-        <UniversityEmblem name={program.institution} />
+        <UniversityLogo
+          universityId={program.institution_id}
+          name={program.institution}
+          size="md"
+        />
         <div className="space-y-1 w-full">
           <h4 className="text-xs font-extrabold tracking-wider text-slate-900 uppercase">
             {program.institution ?? '—'}
