@@ -16,7 +16,8 @@ import { createSupabaseMiddlewareClient } from './lib/supabase/middleware-client
 const PUBLIC_ROUTES = ['/login'];
 
 // API routes that bypass auth entirely
-const PUBLIC_API_ROUTES = ['/api/heartbeat'];
+const PUBLIC_API_ROUTES = ['/api/heartbeat', '/api/favicon'];
+
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
