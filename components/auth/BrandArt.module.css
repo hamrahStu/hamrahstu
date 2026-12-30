@@ -1,0 +1,18 @@
+/* Motion for the login brand panel */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes unspin { to { transform: rotate(-360deg); } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+@keyframes glint { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
+
+.orbit { animation: spin var(--duration) linear infinite; animation-direction: var(--direction); }
+/* Turns each icon against its ring so it stays upright */
+.upright { animation: unspin var(--duration) linear infinite; animation-direction: var(--direction); }
+.float { animation: float 7s ease-in-out infinite; }
+.twinkle { animation: twinkle 4s ease-in-out infinite; }
+.glint { stroke-dasharray: 12 100; animation: glint 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .upright, .float, .twinkle, .glint { animation: none; }
+  .glint { display: none; }
+}

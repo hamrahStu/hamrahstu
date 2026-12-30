@@ -26,6 +26,7 @@ export function LoginForm() {
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Load saved credentials once on mount (client-only)
   useEffect(() => {
@@ -76,7 +77,7 @@ export function LoginForm() {
       )}
 
       <div>
-        <label htmlFor="email" className="block text-[11px] font-extrabold text-slate-600 mb-1.5 uppercase tracking-wider">
+        <label htmlFor="email" className="block text-[11px] font-extrabold text-[#072c50] mb-1.5 uppercase tracking-wider">
           Email address
         </label>
         <input
@@ -88,27 +89,38 @@ export function LoginForm() {
           disabled={isPending}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md px-4 py-2.5 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-60 transition-all font-medium"
+          className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md px-4 py-3 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-[#d62839] focus:outline-none focus:ring-4 focus:ring-[#d62839]/15 disabled:opacity-60 transition-all font-medium"
           placeholder="e.g. jsmith@university.edu"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-[11px] font-extrabold text-slate-600 mb-1.5 uppercase tracking-wider">
+        <label htmlFor="password" className="block text-[11px] font-extrabold text-[#072c50] mb-1.5 uppercase tracking-wider">
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          disabled={isPending}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md px-4 py-2.5 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-60 transition-all font-medium"
-          placeholder="••••••••"
-        />
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+            disabled={isPending}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-2xl border border-slate-200/90 bg-white/60 backdrop-blur-md pl-4 pr-16 py-3 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:bg-white focus:border-[#d62839] focus:outline-none focus:ring-4 focus:ring-[#d62839]/15 disabled:opacity-60 transition-all font-medium"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-controls="password"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-0 right-2 my-auto h-8 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:text-[#d62839] cursor-pointer transition-colors"
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
       </div>
 
       {/* Remember me checkbox */}
@@ -122,7 +134,7 @@ export function LoginForm() {
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
               disabled={isPending}
-              className="peer h-4 w-4 rounded-md border border-slate-300 bg-white/60 backdrop-blur-md checked:bg-rose-600 checked:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-60 cursor-pointer transition-all appearance-none"
+              className="peer h-4 w-4 rounded-md border border-slate-300 bg-white/60 backdrop-blur-md checked:bg-[#d62839] checked:border-[#d62839] focus:outline-none focus:ring-2 focus:ring-[#d62839]/20 disabled:opacity-60 cursor-pointer transition-all appearance-none"
             />
             {/* Custom checkmark */}
             <svg
@@ -148,7 +160,7 @@ export function LoginForm() {
         id="login-submit"
         type="submit"
         disabled={isPending}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm shadow-rose-600/25 hover:from-rose-700 hover:to-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#d62839] to-[#b81d2f] px-4 py-3.5 text-sm font-extrabold text-white shadow-sm shadow-[#d62839]/30 hover:from-[#b81d2f] hover:to-[#9c1626] hover:shadow-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#d62839] focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
       >
         {isPending && <Spinner size="sm" className="text-white" />}
         {isPending ? 'Signing in…' : 'Sign In'}

@@ -1,7 +1,7 @@
 /**
  * app/login/layout.jsx
  *
- * Layout for the login route — minimal, centered.
+ * Layout for the login route. The page controls its own full-screen layout.
  */
 
 export const metadata = {
@@ -10,9 +10,5 @@ export const metadata = {
 };
 
 export default function LoginLayout({ children }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      {children}
-    </div>
-  );
+  return children;
 }
