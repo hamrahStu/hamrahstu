@@ -52,8 +52,8 @@ Production-ready scholarship search app built with **Next.js 16 App Router**, **
 │       └── actions.js            Login + logout Server Actions
 ├── scripts/
 │   ├── run-migration.js          Database schema setup
-│   ├── import-universities.js    Import universities.json → DB
-│   └── import-programs.js        Import programs.json → DB
+│   ├── import-universities.js    Import universities-converted.json → DB
+│   └── import-programs.js        Import programs-converted.json → DB
 ├── supabase/
 │   └── migrations/
 │       └── 001_initial_schema.sql
@@ -164,7 +164,7 @@ All filtering, sorting, and pagination happens in PostgreSQL. The browser never 
 ### JSON → Database
 
 ```
-universities.json / programs.json
+universities-converted.json / programs-converted.json
     ↓
 scripts/import-*.js (Supabase JS client, service role key)
     ↓
@@ -192,6 +192,6 @@ Set these secrets in **GitHub → Settings → Secrets**:
 | `npm run dev` | Start development server |
 | `npm run build` | Build for production |
 | `npm run db:migrate` | Run database migration |
-| `npm run db:import-universities` | Import universities.json |
-| `npm run db:import-programs` | Import programs.json |
+| `npm run db:import-universities` | Import universities-converted.json |
+| `npm run db:import-programs` | Import programs-converted.json |
 | `npm run db:import-all` | Import both files |

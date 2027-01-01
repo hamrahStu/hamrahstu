@@ -2,7 +2,7 @@
 /**
  * scripts/import-universities.js
  *
- * Reads universities.json, clears the universities table, and imports all records.
+ * Reads universities-converted.json, clears the universities table, and imports all records.
  *
  * Usage:
  *   node scripts/import-universities.js
@@ -50,14 +50,14 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 // ---------------------------------------------------------------------------
 // Read JSON
 // ---------------------------------------------------------------------------
-const jsonPath = path.join(__dirname, '..', 'universities.json');
+const jsonPath = path.join(__dirname, '..', 'universities-converted.json');
 
 if (!fs.existsSync(jsonPath)) {
-  console.error('❌ universities.json not found at project root');
+  console.error('❌ universities-converted.json not found at project root');
   process.exit(1);
 }
 
-console.log('📖 Reading universities.json...');
+console.log('📖 Reading universities-converted.json...');
 const universities = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 console.log(`   Found ${universities.length} universities.\n`);
 
@@ -66,23 +66,28 @@ console.log(`   Found ${universities.length} universities.\n`);
 // ---------------------------------------------------------------------------
 function mapUniversity(u) {
   return {
-    university_id: u.universityId,
-    name: u.name || null,
-    website: u.website || null,
-    important_dates: u.importantDates || null,
-    exam_dates: u.examDates || null,
-    exam_score: u.examScore || null,
-    required_documents: u.requiredDocuments || null,
-    deposit: u.deposit || null,
-    brothers_discount: u.brothersDiscount || null,
-    cash_discount: u.cashDiscount || null,
-    installment_payment: u.installmentPayment || null,
-    preparatory_year: u.preparatoryYear || null,
-    country_id: u.countryId || null,
-    country: u.country || null,
-    city_id: u.cityId || null,
-    city: u.city || null,
-    additional_fields: Array.isArray(u.additionalFields) ? u.additionalFields : [],
+    university_id: u.univKey,
+    name: u.institutionName || null,
+    website: u.officialSite || null,
+    important_dates: u.admissionCalendar || null,
+    exam_dates: u.languageExamSchedule || null,
+    exam_score: u.languageRequirements || null,
+    required_documents: u.applicationDocuments || null,
+    deposit: u.depositPolicy || null,
+    brothers_discount: u.siblingBenefit || null,
+    cash_discount: u.advancePaymentBenefit || null,
+    installment_payment: u.paymentPlan || null,
+    preparatory_year: u.foundationProgram || null,
+    country_id: u.nationKey || null,
+    country: u.nationName || null,
+    city_id: u.municipalityKey || null,
+    city: u.municipalityName || null,
+    // The UI reads { fieldId, name, content }
+    additional_fields: (u.informationSections || []).map((s) => ({
+      fieldId: s.sectionKey,
+      name: s.heading,
+      content: s.details,
+    })),
   };
 }
 

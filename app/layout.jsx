@@ -10,8 +10,8 @@ const geistSans = Geist({
 });
 
 export const metadata = {
-  title: "HD Knowledge Base — Hamrah Daneshju (HD)",
-  description: "HD Knowledge Base — University scholarship search system owned by Hamrah Daneshju (HD).",
+  title: "HD Education — همراه دانشجو",
+  description: "HD Education (همراه دانشجو) university scholarship search system.",
 };
 
 export const viewport = {

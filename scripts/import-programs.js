@@ -2,7 +2,7 @@
 /**
  * scripts/import-programs.js
  *
- * Reads programs.json, clears the programs table, and imports all records.
+ * Reads programs-converted.json, clears the programs table, and imports all records.
  * Processes in batches of 500 to handle the large dataset (~8000+ programs).
  *
  * Usage:
@@ -51,14 +51,14 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 // ---------------------------------------------------------------------------
 // Read JSON
 // ---------------------------------------------------------------------------
-const jsonPath = path.join(__dirname, '..', 'programs.json');
+const jsonPath = path.join(__dirname, '..', 'programs-converted.json');
 
 if (!fs.existsSync(jsonPath)) {
-  console.error('❌ programs.json not found at project root');
+  console.error('❌ programs-converted.json not found at project root');
   process.exit(1);
 }
 
-console.log('📖 Reading programs.json (large file, please wait)...');
+console.log('📖 Reading programs-converted.json (large file, please wait)...');
 const programs = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 console.log(`   Found ${programs.length} programs.\n`);
 

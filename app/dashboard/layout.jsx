@@ -4,12 +4,13 @@
  * Dashboard layout — includes the top navigation bar with logout.
  */
 
+import Image from 'next/image';
 import { logoutAction } from '../../lib/auth/actions';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Dashboard — HD Knowledge Base',
-  description: 'Search and filter university scholarship programs in HD Knowledge Base (Owner: Hamrah Daneshju).',
+  title: 'Dashboard — HD Education',
+  description: 'Search and filter university scholarship programs in HD Education.',
 };
 
 export default async function DashboardLayout({ children }) {
@@ -24,21 +25,9 @@ export default async function DashboardLayout({ children }) {
         {/* Top navigation bar */}
         <header className="border-b border-slate-200/60 bg-white/75 backdrop-blur-2xl sticky top-0 z-30 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)]">
           <div className="mx-auto flex max-w-screen-2xl items-center justify-between px-4 py-3.5 sm:px-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white shadow-sm shadow-rose-600/30">
-                <svg aria-hidden="true" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.89 9L12 4.57 20.11 9 12 13.43 3.89 9zM5 13.26v4.66l7 3.82 7-3.82v-4.66l-7 3.82-7-3.82z" />
-                </svg>
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5">
-                <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                  HD Knowledge Base
-                </h1>
-                <span className="text-[10px] font-extrabold text-amber-900 bg-gradient-to-r from-amber-100 to-amber-200/80 border border-amber-300/40 px-2 py-0.5 rounded-lg uppercase tracking-wider shadow-2xs w-fit">
-                  Hamrah Daneshju (HD)
-                </span>
-              </div>
-            </div>
+            <h1>
+              <Image src="/brand/logo-horizontal-color.png" alt="HD Education — همراه دانشجو" width={1200} height={212} loading="eager" className="h-auto w-44 sm:w-56" />
+            </h1>
             <div className="flex items-center gap-4">
               {user && (
                 <span className="hidden text-xs font-semibold text-slate-500 sm:block">
@@ -71,11 +60,9 @@ export default async function DashboardLayout({ children }) {
       <footer className="mt-12 border-t border-slate-200/60 bg-white/50 backdrop-blur-md py-4 text-xs text-slate-500">
         <div className="mx-auto max-w-screen-2xl px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="font-medium">
-            <span className="font-extrabold text-slate-800">HD Knowledge Base</span> &mdash; University Scholarship System
+            <span className="font-extrabold text-rose-600">HD</span> <span className="font-extrabold text-[#072c50]">EDUCATION</span> &mdash; University Scholarship System
           </div>
-          <div className="flex items-center gap-1.5 font-medium text-slate-600">
-            <span className="font-semibold text-slate-900 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded-md">Hamrah Daneshju (HD)</span>
-          </div>
+          <div lang="fa" dir="rtl" className="font-semibold text-[#072c50]">همراه دانشجو</div>
         </div>
       </footer>
     </div>

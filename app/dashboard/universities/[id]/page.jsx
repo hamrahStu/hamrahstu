@@ -12,6 +12,7 @@
  *   state remount, no jank on Beykent's large score tables.
  */
 
+import { brandColors } from '../../../../lib/brandColors';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getUniversityById } from '../../../../lib/db/universities';
@@ -154,7 +155,7 @@ export default async function UniversityDetailPage({ params }) {
                   </span>
                   <div
                     className="university-html-content text-xs text-slate-700 font-medium leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: item.value }}
+                    dangerouslySetInnerHTML={{ __html: brandColors(item.value) }}
                   />
                 </div>
               ))}
@@ -168,7 +169,7 @@ export default async function UniversityDetailPage({ params }) {
             <SectionHeading>Important Dates</SectionHeading>
             <div
               className={htmlTableClasses}
-              dangerouslySetInnerHTML={{ __html: university.important_dates }}
+              dangerouslySetInnerHTML={{ __html: brandColors(university.important_dates) }}
             />
           </section>
         )}
@@ -185,7 +186,7 @@ export default async function UniversityDetailPage({ params }) {
                 </h3>
                 <div
                   className={htmlTableClasses}
-                  dangerouslySetInnerHTML={{ __html: university.exam_dates }}
+                  dangerouslySetInnerHTML={{ __html: brandColors(university.exam_dates) }}
                 />
               </div>
             )}
@@ -197,7 +198,7 @@ export default async function UniversityDetailPage({ params }) {
                 </h3>
                 <div
                   className={htmlTableClasses}
-                  dangerouslySetInnerHTML={{ __html: university.exam_score }}
+                  dangerouslySetInnerHTML={{ __html: brandColors(university.exam_score) }}
                 />
               </div>
             )}
@@ -210,7 +211,7 @@ export default async function UniversityDetailPage({ params }) {
             <SectionHeading>Required Application Documents &amp; Fees</SectionHeading>
             <div
               className={htmlTableClasses}
-              dangerouslySetInnerHTML={{ __html: university.required_documents }}
+              dangerouslySetInnerHTML={{ __html: brandColors(university.required_documents) }}
             />
           </section>
         )}
@@ -234,7 +235,7 @@ export default async function UniversityDetailPage({ params }) {
                       </h3>
                       <div
                         className={htmlTableClasses}
-                        dangerouslySetInnerHTML={{ __html: field.content }}
+                        dangerouslySetInnerHTML={{ __html: brandColors(field.content) }}
                       />
                     </div>
                   ))}
@@ -249,9 +250,9 @@ export default async function UniversityDetailPage({ params }) {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const { data: university } = await getUniversityById(id);
-  if (!university) return { title: 'University — HD Knowledge Base' };
+  if (!university) return { title: 'University — HD Education' };
   return {
-    title: `${university.name} — HD Knowledge Base`,
+    title: `${university.name} — HD Education`,
     description: `View details, exam scores, required documents, and policies for ${university.name}.`,
   };
 }

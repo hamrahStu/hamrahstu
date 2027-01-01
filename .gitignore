@@ -47,6 +47,8 @@ next-env.d.ts
 # Large data source files (sensitive / used for one-time DB import only)
 programs.json
 universities.json
+programs-converted.json
+universities-converted.json
 
 # Local data directory (if populated)
 /data/

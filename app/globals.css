@@ -3,9 +3,24 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
-  --rose-primary: #e11d48;
-  --rose-dark: #be123c;
-  --rose-light: #fff1f2;
+  --rose-primary: #d62839;
+  --rose-dark: #b81d2f;
+  --rose-light: #fdf2f3;
+}
+
+/* HD Education brand red (#d62839), applied to every `rose-*` utility */
+@theme {
+  --color-rose-50: #fdf2f3;
+  --color-rose-100: #fce4e6;
+  --color-rose-200: #f9ccd1;
+  --color-rose-300: #f3a3ab;
+  --color-rose-400: #e96b77;
+  --color-rose-500: #e0414f;
+  --color-rose-600: #d62839;
+  --color-rose-700: #b81d2f;
+  --color-rose-800: #991b2a;
+  --color-rose-900: #7f1d28;
+  --color-rose-950: #450a11;
 }
 
 @theme inline {
@@ -26,9 +41,9 @@ body {
 .bg-ambient-mesh {
   background-color: #f8fafc;
   background-image: 
-    radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.07) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(244, 63, 94, 0.05) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(214, 40, 57, 0.07) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(7, 44, 80, 0.06) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(224, 65, 79, 0.05) 0px, transparent 50%);
 }
 
 /* Custom Scrollbar */
@@ -47,7 +62,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(225, 29, 72, 0.5);
+  background: rgba(214, 40, 57, 0.5);
 }
 
 /* ─── Performance: defer paint of off-screen cards ───────────────────────── */
@@ -59,7 +74,7 @@ body {
 
 /* ─── Accessibility: visible focus ring for keyboard nav ─────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(225, 29, 72, 0.7);
+  outline: 2px solid rgba(214, 40, 57, 0.7);
   outline-offset: 2px;
   border-radius: 6px;
 }

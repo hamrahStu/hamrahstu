@@ -10,7 +10,7 @@ import { BrandArt, SwooshGlint } from '../../components/auth/BrandArt.jsx';
 import { LoginForm } from '../../components/auth/LoginForm.jsx';
 
 export const metadata = {
-  title: 'Sign In — HD Knowledge Base',
+  title: 'Sign In — HD Education',
 };
 
 export default function LoginPage() {
@@ -48,7 +48,7 @@ export default function LoginPage() {
 
         <Image
           src="/brand/logo-horizontal-white.png"
-          alt="HD Education — Hamrah Daneshju"
+          alt="HD Education — همراه دانشجو"
           width={720}
           height={127}
           loading="eager"
@@ -69,8 +69,8 @@ export default function LoginPage() {
 
             <div className="text-center space-y-4">
               <Image
-                src="/brand/logo-vertical.png"
-                alt="HD Education — Hamrah Daneshju"
+                src="/brand/logo-vertical-color.png"
+                alt="HD Education — همراه دانشجو"
                 width={640}
                 height={460}
                 loading="eager"
@@ -78,7 +78,7 @@ export default function LoginPage() {
               />
               <div className="space-y-1.5">
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#072c50] tracking-tight">
-                  HD Knowledge Base
+                  Welcome back
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 font-medium">
                   Sign in to browse available scholarships and programs.
@@ -90,7 +90,7 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-6 text-center text-[11px] font-semibold text-slate-400">
-            &copy; Hamrah Daneshju (HD)
+            &copy; HD Education — همراه دانشجو
           </p>
         </div>
       </section>

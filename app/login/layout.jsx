@@ -5,8 +5,8 @@
  */
 
 export const metadata = {
-  title: 'Sign In — HD Knowledge Base',
-  description: 'Sign in to access HD Knowledge Base (System Owner: Hamrah Daneshju).',
+  title: 'Sign In — HD Education',
+  description: 'Sign in to access HD Education.',
 };
 
 export default function LoginLayout({ children }) {

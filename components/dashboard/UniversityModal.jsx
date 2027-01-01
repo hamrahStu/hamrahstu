@@ -15,6 +15,7 @@
 
 'use client';
 
+import { brandColors } from '../../lib/brandColors';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Spinner } from '../ui/Spinner.jsx';
 import { UniversityLogo } from '../ui/UniversityLogo.jsx';
@@ -358,7 +359,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                         </span>
                         <div
                           className="university-html-content text-xs text-slate-700 font-medium"
-                          dangerouslySetInnerHTML={{ __html: item.value }}
+                          dangerouslySetInnerHTML={{ __html: brandColors(item.value) }}
                         />
                       </div>
                     ))}
@@ -375,7 +376,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                   </h3>
                   <div
                     className={htmlTableClasses}
-                    dangerouslySetInnerHTML={{ __html: university.important_dates }}
+                    dangerouslySetInnerHTML={{ __html: brandColors(university.important_dates) }}
                   />
                 </section>
               )}
@@ -391,7 +392,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                       </h3>
                       <div
                         className={htmlTableClasses}
-                        dangerouslySetInnerHTML={{ __html: university.exam_dates }}
+                        dangerouslySetInnerHTML={{ __html: brandColors(university.exam_dates) }}
                       />
                     </section>
                   )}
@@ -404,7 +405,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                       </h3>
                       <div
                         className={htmlTableClasses}
-                        dangerouslySetInnerHTML={{ __html: university.exam_score }}
+                        dangerouslySetInnerHTML={{ __html: brandColors(university.exam_score) }}
                       />
                     </section>
                   )}
@@ -420,7 +421,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                   </h3>
                   <div
                     className={htmlTableClasses}
-                    dangerouslySetInnerHTML={{ __html: university.required_documents }}
+                    dangerouslySetInnerHTML={{ __html: brandColors(university.required_documents) }}
                   />
                 </section>
               )}
@@ -448,7 +449,7 @@ export function UniversityModal({ universityId, institutionName, onClose }) {
                             </h4>
                             <div
                               className={htmlTableClasses}
-                              dangerouslySetInnerHTML={{ __html: field.content }}
+                              dangerouslySetInnerHTML={{ __html: brandColors(field.content) }}
                             />
                           </div>
                         ))}
