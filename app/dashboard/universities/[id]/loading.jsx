@@ -9,7 +9,7 @@ export default function UniversityDetailLoading() {
   return (
     <div className="min-h-screen bg-ambient-mesh animate-pulse">
       {/* Hero skeleton */}
-      <div className="bg-gradient-to-r from-rose-700 via-rose-600 to-rose-700">
+      <div className="bg-[linear-gradient(110deg,#072c50_0%,#0b2f58_30%,#5c1a40_68%,#d62839_100%)]">
         <div className="mx-auto max-w-screen-xl px-4 sm:px-8 py-8">
           {/* Back button skeleton */}
           <div className="h-8 w-32 rounded-xl bg-white/20" />

@@ -42,9 +42,9 @@ const inFlightRequests = new Map();
 
 const htmlTableClasses = `
   university-html-content prose prose-sm max-w-none text-slate-800
-  [&_table]:w-full [&_table]:my-3 [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-2xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-rose-200/80 [&_table]:bg-white/50 [&_table]:backdrop-blur-md [&_table]:shadow-xs
-  [&_th]:bg-rose-50/80 [&_th]:backdrop-blur-xs [&_th]:text-rose-950 [&_th]:font-extrabold [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:py-3 [&_th]:px-4 [&_th]:border-b-2 [&_th]:border-rose-200/80 [&_th]:text-left
-  [&_td]:py-2.5 [&_td]:px-4 [&_td]:text-xs [&_td]:text-slate-700 [&_td]:border-b [&_td]:border-slate-200/60 [&_td]:bg-white/60 [&_td]:backdrop-blur-xs [&_tr:last-child_td]:border-b-0 hover:[&_tr]:bg-rose-50/50
+  [&_table]:w-full [&_table]:my-3 [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-2xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-rose-200/80 [&_table]:bg-white/50 [&_table]:shadow-xs
+  [&_th]:bg-rose-50/80 [&_th]:text-rose-950 [&_th]:font-extrabold [&_th]:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:py-3 [&_th]:px-4 [&_th]:border-b-2 [&_th]:border-rose-200/80 [&_th]:text-left
+  [&_td]:py-2.5 [&_td]:px-4 [&_td]:text-xs [&_td]:text-slate-700 [&_td]:border-b [&_td]:border-slate-200/60 [&_td]:bg-white/60 [&_tr:last-child_td]:border-b-0 hover:[&_tr]:bg-rose-50/50
   [&_td_span]:!color-inherit [&_td_font]:!color-inherit [&_th_span]:!color-inherit [&_a]:text-rose-600 [&_a]:font-bold [&_a]:underline font-sans
 `;
 

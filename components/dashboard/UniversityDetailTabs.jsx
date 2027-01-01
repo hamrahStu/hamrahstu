@@ -88,7 +88,7 @@ export function UniversityDetailTabs({ availableSections = [] }) {
     <div
       role="tablist"
       aria-label="University information sections"
-      className="sticky top-[57px] z-20 flex overflow-x-auto border-b border-slate-200/60 bg-white/80 backdrop-blur-xl px-4 sm:px-8 pt-2 gap-1 scrollbar-none flex-shrink-0 shadow-sm"
+      className="sticky top-[68px] z-20 flex overflow-x-auto border-b border-slate-200/60 bg-white/80 backdrop-blur-xl px-4 sm:px-8 pt-2 gap-1 scrollbar-none flex-shrink-0 shadow-sm"
     >
       {visibleTabs.map((tab) => (
         <button

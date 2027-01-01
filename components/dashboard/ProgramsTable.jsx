@@ -113,7 +113,7 @@ function ExportButton({ onClick, icon, label, id }) {
       onClick={handleClick}
       disabled={loading}
       aria-label={label}
-      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50/90 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#072c50]/25 hover:bg-[#072c50]/5 hover:text-[#072c50] focus:outline-none focus:ring-2 focus:ring-[#072c50]/20 transition-all shadow-2xs active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
     >
       {loading ? (
         <svg className="h-3.5 w-3.5 animate-spin text-rose-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
@@ -189,7 +189,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 px-1 font-medium gap-2">
         {/* aria-live so screen readers announce filter result changes */}
         <div aria-live="polite" aria-atomic="true">
-          Showing <span className="font-extrabold text-slate-900">{count.toLocaleString()}</span> matching programs
+          Showing <span className="font-extrabold text-[#072c50]">{count.toLocaleString()}</span> matching programs
           {isPending && (
             <span className="ml-2.5 inline-flex items-center gap-1.5 text-rose-600 font-semibold">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-ping" />
@@ -242,7 +242,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
               aria-pressed={viewMode === 'grid'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
                 viewMode === 'grid'
-                  ? 'bg-gradient-to-r from-rose-600 to-rose-700 text-white font-extrabold shadow-sm shadow-rose-600/20'
+                  ? 'bg-[#072c50] text-white font-extrabold shadow-sm shadow-[#072c50]/20'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
@@ -257,7 +257,7 @@ export function ProgramsTable({ programs, count, userEmail = '' }) {
               aria-pressed={viewMode === 'table'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-all ${
                 viewMode === 'table'
-                  ? 'bg-gradient-to-r from-rose-600 to-rose-700 text-white font-extrabold shadow-sm shadow-rose-600/20'
+                  ? 'bg-[#072c50] text-white font-extrabold shadow-sm shadow-[#072c50]/20'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >

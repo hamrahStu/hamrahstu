@@ -6,7 +6,8 @@
 
 import Image from 'next/image';
 import { logoutAction } from '../../lib/auth/actions';
-import { createSupabaseServerClient } from '../../lib/supabase/server';
+import { getUserProfile } from '../../lib/users';
+import { getCurrentUser } from '../../lib/supabase/server';
 
 export const metadata = {
   title: 'Dashboard — HD Education',
@@ -14,39 +15,49 @@ export const metadata = {
 };
 
 export default async function DashboardLayout({ children }) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
+  const name = getUserProfile(user?.email)?.name ?? user?.email ?? '';
+  const initials = name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
   return (
     <div className="min-h-screen bg-ambient-mesh text-slate-900 flex flex-col justify-between">
       <div>
         {/* Top navigation bar */}
         <header className="border-b border-slate-200/60 bg-white/75 backdrop-blur-2xl sticky top-0 z-30 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)]">
-          <div className="mx-auto flex max-w-screen-2xl items-center justify-between px-4 py-3.5 sm:px-8">
+          <div className="mx-auto flex max-w-screen-2xl h-[67px] items-center justify-between gap-3 px-4 sm:px-8">
             <h1>
               <Image src="/brand/logo-horizontal-color.png" alt="HD Education — همراه دانشجو" width={1200} height={212} loading="eager" className="h-auto w-44 sm:w-56" />
             </h1>
-            <div className="flex items-center gap-4">
-              {user && (
-                <span className="hidden text-xs font-semibold text-slate-500 sm:block">
-                  {user.email}
-                </span>
-              )}
-              <form action={logoutAction}>
-                <button
-                  id="logout-button"
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-rose-50/90 hover:text-rose-700 hover:border-rose-200/80 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition-all active:scale-95"
-                >
-                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                  Sign out
-                </button>
-              </form>
-            </div>
+            {user && (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white py-1 pl-1 pr-1 shadow-sm md:pr-4">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#072c50_20%,#d62839_100%)] text-xs font-extrabold text-white ring-2 ring-white"
+                  >
+                    {initials}
+                  </span>
+                  <span className="hidden flex-col leading-tight md:flex">
+                    <span className="text-xs font-extrabold text-[#072c50]">{name}</span>
+                    {name !== user.email && <span className="text-[11px] font-medium text-slate-500">{user.email}</span>}
+                  </span>
+                </div>
+
+                <form action={logoutAction}>
+                  <button
+                    id="logout-button"
+                    type="submit"
+                    className="group inline-flex h-11 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 text-xs font-bold text-[#072c50] shadow-sm transition-all hover:border-[#072c50] hover:bg-[#072c50] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#072c50]/30 active:scale-95"
+                  >
+                    <svg aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span className="hidden sm:inline">Sign out</span>
+                    <span className="sr-only sm:hidden">Sign out</span>
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         </header>
 

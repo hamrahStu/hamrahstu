@@ -34,11 +34,10 @@ export async function proxy(request) {
 
   const supabase = createSupabaseMiddlewareClient(request, response);
 
-  // Refresh the session — always call getUser() not getSession()
-  // to ensure the JWT is verified server-side and not trusted from client cookie alone.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes an expired session, then verifies the token's signature.
+  // Never trust getSession() alone: it does not verify the cookie.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims ?? null;
 
   const isPublicRoute = PUBLIC_ROUTES.some(
     (r) => pathname === r || pathname.startsWith(r + '/')

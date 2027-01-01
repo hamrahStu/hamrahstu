@@ -82,14 +82,14 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
 
   // Shared card class
   const cardClass =
-    'group relative rounded-3xl border border-white/80 bg-white/70 backdrop-blur-sm p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] hover:shadow-[0_12px_40px_-4px_rgba(214,40,57,0.14)] hover:border-rose-300/80 hover:bg-white/85 transition-all duration-300 cursor-pointer text-slate-800 min-h-[220px] flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 focus-visible:ring-offset-2';
+    'group relative rounded-3xl border border-white/80 bg-white/70 p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] hover:shadow-[0_12px_40px_-4px_rgba(214,40,57,0.14)] hover:border-rose-300/80 hover:bg-white/85 transition-all duration-300 cursor-pointer text-slate-800 min-h-[220px] flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 focus-visible:ring-offset-2';
 
   const inner = (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
       {/* Left Column (Cols 1-4): Program Title, Language, Status & Location */}
       <div className="md:col-span-4 flex flex-col justify-between space-y-4">
         <div className="space-y-1">
-          <h3 className="text-xl font-extrabold text-slate-900 group-hover:text-rose-600 transition-colors leading-tight">
+          <h3 className="text-xl font-extrabold text-[#072c50] group-hover:text-rose-600 transition-colors leading-tight">
             {program.title ?? '—'}
           </h3>
           {program.instruction_language && (
@@ -115,7 +115,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
               ? 'bg-orange-500'
               : 'bg-emerald-500';
             return (
-              <span className={`inline-flex items-center gap-1.5 backdrop-blur-xs border px-3 py-1 rounded-full text-xs font-bold shadow-2xs ${badgeCls}`}>
+              <span className={`inline-flex items-center gap-1.5 border px-3 py-1 rounded-full text-xs font-bold shadow-2xs ${badgeCls}`}>
                 {/* Decorative status dot — hidden from screen readers */}
                 <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full animate-status-pulse ${dotCls}`} />
                 {availability}
@@ -143,7 +143,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
           size="md"
         />
         <div className="space-y-1 w-full">
-          <h4 className="text-xs font-extrabold tracking-wider text-slate-900 uppercase">
+          <h4 className="text-xs font-extrabold tracking-wider text-[#072c50] uppercase">
             {program.institution ?? '—'}
           </h4>
           {program.official_website ? (
@@ -173,7 +173,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {/* Faculty */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-slate-500">Faculty</span>
-          <span className="font-bold text-slate-900 text-right truncate max-w-[200px]" title={program.academic_unit}>
+          <span className="font-bold text-[#072c50] text-right truncate max-w-[200px]" title={program.academic_unit}>
             {program.academic_unit ?? '—'}
           </span>
         </div>
@@ -181,7 +181,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {/* Degree */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-slate-500">Degree</span>
-          <span className="font-bold text-slate-900 text-right">
+          <span className="font-bold text-[#072c50] text-right">
             {program.qualification ?? '—'}
           </span>
         </div>
@@ -189,7 +189,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {/* Years */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-slate-500">Years</span>
-          <span className="font-bold text-slate-900 text-right">
+          <span className="font-bold text-[#072c50] text-right">
             {program.study_period ?? '—'}
           </span>
         </div>
@@ -198,7 +198,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {program.deposit_amount ? (
           <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500">Deposit Fee for Visa</span>
-            <span className="font-bold text-slate-900 text-right">
+            <span className="font-bold text-[#072c50] text-right">
               {formatAmount(program.deposit_amount)} {currency}
             </span>
           </div>
@@ -208,7 +208,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
         {program.foundation_fee ? (
           <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500">Language Course Fee</span>
-            <span className="font-bold text-slate-900 text-right">
+            <span className="font-bold text-[#072c50] text-right">
               {formatAmount(program.foundation_fee)} {currency}
             </span>
           </div>
@@ -225,7 +225,7 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
                     {formatAmount(standardTuition)}
                   </span>
                 ) : null}
-                <span className="font-extrabold text-slate-900 text-xs">
+                <span className="font-extrabold text-[#072c50] text-xs">
                   {formatAmount(discountedTuition || standardTuition)} {currency}
                 </span>
               </div>
@@ -234,8 +234,8 @@ export const ProgramCard = memo(function ProgramCard({ program }) {
 
           {/* Cash Fees Tinted Box */}
           {cashPaymentAmount && cashPaymentAmount !== '0' ? (
-            <div className="rounded-2xl bg-gradient-to-r from-amber-50/90 to-amber-100/60 backdrop-blur-xs border border-amber-200/80 px-3.5 py-2.5 flex items-center justify-between mt-2 shadow-2xs">
-              <span className="font-bold text-xs text-amber-950">Cash Fees</span>
+            <div className="rounded-2xl bg-[#072c50]/[0.05] border border-[#072c50]/15 px-3.5 py-2.5 flex items-center justify-between mt-2 shadow-2xs">
+              <span className="font-bold text-xs text-[#072c50]">Cash Fees</span>
               <span className="font-extrabold text-xs text-rose-700">
                 {formatAmount(cashPaymentAmount)} {currency}
               </span>
