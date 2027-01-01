@@ -38,7 +38,7 @@ export default async function DashboardPage({ searchParams }) {
 
   // Run filter options and programs fetch in parallel
   const [filterOptions, programsResult] = await Promise.all([
-    getFilterOptions(),
+    getFilterOptions(params),
     getPrograms({
       search: params.search ?? '',
       university: params.university ?? '',

@@ -63,7 +63,7 @@ const SOURCES = {
   18:  [googleFavicon('medipol.edu.tr'),        directFavicon('medipol.edu.tr')],
   17:  [googleFavicon('ikc.edu.tr'),            directFavicon('ikc.edu.tr')],
   16:  [googleFavicon('kent.edu.tr'),           directFavicon('kent.edu.tr')],
-  15:  [googleFavicon('gelisim.edu.tr'), 'https://gelisim.edu.tr/favicon.ico'],
+  15:  ['/university-logos/gelisim.png'], // their favicon.ico is a generic icon
   14:  [googleFavicon('bilgi.edu.tr'),          directFavicon('bilgi.edu.tr')],
   13:  [googleFavicon('aydin.edu.tr'),          directFavicon('aydin.edu.tr')],
   12:  [googleFavicon('atlas.edu.tr'),          directFavicon('atlas.edu.tr')],
